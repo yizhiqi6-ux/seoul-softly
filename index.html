@@ -4,66 +4,475 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f8f4f0"><title>SEOUL, softly — 我的首尔手帐</title>
 <style>
-:root{--paper:#faf7f2;--ink:#433b37;--rose:#c98f91;--sage:#9ba58d;--line:#e7ddd6;--muted:#92877f}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Sans GB","PingFang SC",serif}button,input,select{font:inherit}a{color:inherit}.wrap{max-width:760px;margin:auto;padding:0 18px 90px}.top{display:flex;justify-content:space-between;align-items:center;padding:23px 2px 14px;border-bottom:1px solid var(--line)}.brand{font:italic 25px Georgia,serif;letter-spacing:2px}.tiny{font:10px Georgia,serif;letter-spacing:2px;color:var(--muted)}.hero{position:relative;margin:18px 0 20px;min-height:330px;border-radius:4px;overflow:hidden;background:linear-gradient(120deg,#e8ddd9,#d7d8ce 55%,#eee5e0)}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.18),transparent),url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1200') center/cover;opacity:.72;mix-blend-mode:screen}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(52,45,40,.48),transparent 65%)}.heroText{position:absolute;z-index:1;left:23px;bottom:23px;color:white}.heroText small{font:11px Georgia;letter-spacing:3px}.heroText h1{font:italic 42px Georgia;margin:8px 0 3px;font-weight:400}.heroText p{font-size:12px;letter-spacing:2px;margin:0}.stamp{position:absolute;z-index:2;right:17px;top:17px;border:1px solid rgba(255,255,255,.8);border-radius:50%;width:75px;height:75px;display:grid;place-items:center;color:white;font:italic 12px Georgia;transform:rotate(12deg)}.intro{display:flex;justify-content:space-between;align-items:center;margin:22px 2px}.intro h2{font:italic 22px Georgia;margin:0}.intro span{font-size:11px;color:var(--muted);letter-spacing:1px}.tabs{display:flex;gap:8px;overflow:auto;margin:15px 0 20px}.tabs button{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 14px;border-radius:30px;font-size:12px;cursor:pointer}.tabs button.active{background:#e9d7d4;color:#6d5350;border-color:#e9d7d4}.day{border-top:1px solid var(--line);padding:17px 0}.dayHead{display:flex;align-items:baseline;justify-content:space-between}.dayHead h3{font:italic 24px Georgia;margin:0}.dayHead small{font-size:11px;color:var(--muted);letter-spacing:1px}.dayNote{font-size:12px;color:var(--muted);margin:7px 0 14px}.place{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed #e6dcd5}.timeInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;font:italic 14px Georgia;color:#a57d7c;padding:4px 0;outline:none}.place input.titleInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--ink);padding:4px 0;font-size:14px;outline:none}.place input.noteInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--muted);font-size:11px;margin-top:3px;padding:2px 0;outline:none}.place input:focus,.timeInput:focus{border-color:var(--rose)}.placeMeta{display:flex;gap:6px;align-items:center}.place a,.miniBtn{font-size:11px;text-decoration:none;color:#927b70;border:1px solid var(--line);border-radius:20px;padding:6px 9px;background:#fffaf6;cursor:pointer;white-space:nowrap}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}.actions select,.actions button{border:1px solid var(--line);background:#fffaf6;color:#88776d;border-radius:20px;padding:8px 12px;font-size:12px;cursor:pointer}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#fffdfa;border:1px solid var(--line);padding:7px;border-radius:5px}.card img{width:100%;height:145px;object-fit:cover;display:block;filter:saturate(.75)}.card b{display:block;font:italic 17px Georgia;margin:9px 5px 3px}.card small{display:block;color:var(--muted);font-size:11px;margin:0 5px 7px}.mapbox{background:#eee8e2;padding:8px;border:1px solid var(--line)}iframe{width:100%;height:280px;border:0;filter:saturate(.75)}.maplinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.maplinks a{font-size:12px;background:#fffaf6;border:1px solid var(--line);padding:8px 12px;border-radius:20px;text-decoration:none}.memo{background:#f0e8e3;border:1px solid #e6d9d1;padding:15px;margin-top:22px}.memo h3{font:italic 20px Georgia;margin:0 0 10px}.memo label{display:block;font-size:13px;padding:6px 0}.memo input{accent-color:#b98586;margin-right:8px}footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 10px}.cat{position:fixed;right:15px;bottom:18px;width:58px;height:58px;border-radius:50%;background:#eee1dc;border:1px solid #d9c8c1;display:grid;place-items:center;font-size:27px;box-shadow:0 5px 20px #5b40301c;z-index:5;cursor:pointer}@media(min-width:650px){.wrap{padding-left:28px;padding-right:28px}.hero{min-height:410px}.card img{height:210px}}
-</style></head>
-<body><main class="wrap">
-<header class="top"><div class="brand">seoul, softly</div><div class="tiny">TRAVEL JOURNAL · 2027</div></header>
-<section class="hero"><div class="stamp">little<br>moments</div><div class="heroText"><small>JAN 29 — FEB 02, 2027</small><h1>Dear Seoul,</h1><p>一场冬日里的小小出走</p></div></section>
-<div class="intro"><h2>our little itinerary</h2><span>2 PEOPLE · 5 DAYS</span></div>
-<div class="tabs"><button class="active" onclick="show('plan',this)">行程手帐</button><button onclick="show('inspo',this)">灵感收藏</button><button onclick="show('map',this)">地图路线</button><button onclick="show('memo',this)">出行备忘</button></div>
-<section id="plan"><div id="daysContainer"></div><div class="actions"><select id="daySelect" aria-label="选择日期"></select><button type="button" onclick="addPlace()">＋ 添加一个地点</button><button type="button" onclick="save()">保存我的修改</button></div></section>
-<section id="inspo" hidden><div class="intro"><h2>collected moments</h2><span>PLACES · LITTLE FINDS</span></div><div class="cards"><div class="card"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700"><b>pretty cafés</b><small>找一家有漂亮甜点的咖啡馆</small></div><div class="card"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=700"><b>shopping notes</b><small>彩妆、护肤与小众买手店</small></div><div class="card"><img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=700"><b>little objects</b><small>文具、饰品、生活杂货</small></div><div class="card"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=700"><b>soft flowers</b><small>把喜欢的碎花和颜色收进旅程</small></div></div></section>
-<section id="map" hidden><div class="intro"><h2>the city map</h2><span>SEOUL, SOUTH KOREA</span></div><div class="mapbox"><iframe loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=126.91%2C37.48%2C127.08%2C37.62&layer=mapnik"></iframe></div><div class="maplinks"><a href="https://map.naver.com/p/search/Gyeongbokgung" target="_blank">景福宫 ↗</a><a href="https://map.naver.com/p/search/Apgujeong" target="_blank">狎鸥亭 ↗</a><a href="https://map.naver.com/p/search/N%20Seoul%20Tower" target="_blank">首尔塔 ↗</a><a href="https://map.naver.com/p/search/Myeongdong" target="_blank">明洞 ↗</a></div></section>
-<section id="memo" hidden><div class="intro"><h2>before we go</h2><span>DON'T FORGET</span></div><div class="memo"><h3>travel checklist</h3><label><input type="checkbox">护照、机票与酒店订单</label><label><input type="checkbox">交通卡与少量韩元现金</label><label><input type="checkbox">充电器、转换插头、充电宝</label><label><input type="checkbox">保暖外套、围巾与舒适鞋</label><label><input type="checkbox">确认机场名称与返程航站楼</label><label><input type="checkbox">确认深夜去机场的交通方案</label></div><div class="memo"><h3>stay</h3><p>24号旅馆首尔站店<br><span style="color:#92877f">酒店具体地址请以订单为准</span></p></div></section>
-<footer>made with little daydreams · seoul 2027</footer></main><button class="cat" onclick="this.textContent=this.textContent==='🐈'?'🦌':'🐈'">🐈</button>
+:root{--paper:#faf7f2;--ink:#433b37;--rose:#c98f91;--sage:#9ba58d;--line:#e7ddd6;--muted:#92877f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Sans GB","PingFang SC",serif}
+button,input,select{font:inherit}
+a{color:inherit}
+.wrap{max-width:760px;margin:auto;padding:0 18px 90px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:23px 2px 14px;border-bottom:1px solid var(--line)}
+.brand{font:italic 25px Georgia,serif;letter-spacing:2px}
+.tiny{font:10px Georgia,serif;letter-spacing:2px;color:var(--muted)}
+.hero{position:relative;margin:18px 0 20px;min-height:330px;border-radius:4px;overflow:hidden;background:linear-gradient(120deg,#e8ddd9,#d7d8ce 55%,#eee5e0)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.18),transparent),url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1200') center/cover;opacity:.72;mix-blend-mode:screen}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(52,45,40,.48),transparent 65%)}
+.heroText{position:absolute;z-index:1;left:23px;bottom:23px;color:white}
+.heroText small{font:11px Georgia;letter-spacing:3px}
+.heroText h1{font:italic 42px Georgia;margin:8px 0 3px;font-weight:400}
+.heroText p{font-size:12px;letter-spacing:2px;margin:0}
+.stamp{position:absolute;z-index:2;right:17px;top:17px;border:1px solid rgba(255,255,255,.8);border-radius:50%;width:75px;height:75px;display:grid;place-items:center;color:white;font:italic 12px Georgia;transform:rotate(12deg)}
+.intro{display:flex;justify-content:space-between;align-items:center;margin:22px 2px}
+.intro h2{font:italic 22px Georgia;margin:0}
+.intro span{font-size:11px;color:var(--muted);letter-spacing:1px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:15px 0 20px}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 14px;border-radius:30px;font-size:12px;cursor:pointer}
+.tabs button.active{background:#e9d7d4;color:#6d5350;border-color:#e9d7d4}
+.day{border-top:1px solid var(--line);padding:17px 0}
+.dayHead{display:flex;align-items:baseline;justify-content:space-between}
+.dayHead h3{font:italic 24px Georgia;margin:0}
+.dayHead small{font-size:11px;color:var(--muted);letter-spacing:1px}
+.dayNote{font-size:12px;color:var(--muted);margin:7px 0 14px}
+.place{padding:11px 0;border-bottom:1px dashed #e6dcd5}
+.placeMain{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center}
+.timeInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;font:italic 14px Georgia;color:#a57d7c;padding:4px 0;outline:none}
+.place input.titleInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--ink);padding:4px 0;font-size:14px;outline:none}
+.place input.noteInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--muted);font-size:11px;margin-top:3px;padding:2px 0;outline:none}
+.place input:focus,.timeInput:focus{border-color:var(--rose)}
+.placeActions{display:flex;gap:6px;align-items:center}
+.miniBtn{font-size:11px;text-decoration:none;color:#927b70;border:1px solid var(--line);border-radius:20px;padding:5px 9px;background:#fffaf6;cursor:pointer;white-space:nowrap}
+.placeMapBar{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:9px 0 2px 82px}
+.place.open .placeMapBar{display:flex}
+.mapChip{font-size:11px;text-decoration:none;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:#fffdfa;color:#6d5350;white-space:nowrap;display:inline-block}
+.mapChip.naver{background:#eef4ec;border-color:#d4e0d0;color:#466141}
+.mapChip.amap{background:#f0f3f7;border-color:#d7e0ea;color:#455d78}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.actions select,.actions button{border:1px solid var(--line);background:#fffaf6;color:#88776d;border-radius:20px;padding:8px 12px;font-size:12px;cursor:pointer}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fffdfa;border:1px solid var(--line);padding:7px;border-radius:5px}
+.card img{width:100%;height:145px;object-fit:cover;display:block;filter:saturate(.75)}
+.card b{display:block;font:italic 17px Georgia;margin:9px 5px 3px}
+.card small{display:block;color:var(--muted);font-size:11px;margin:0 5px 7px}
+.mapDayCard{background:#fffdfa;border:1px solid var(--line);border-radius:6px;padding:15px;margin-bottom:14px}
+.mapDayHead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.mapDayHead h3{font:italic 20px Georgia;margin:0}
+.mapDayHead small{font-size:11px;color:var(--muted)}
+.mapLandmark{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dotted #ebe2dc}
+.mapLandmark:last-child{border-bottom:0;padding-bottom:2px}
+.mapLandmarkInfo b{font-size:13px;font-weight:500;display:block}
+.mapLandmarkInfo small{font-size:11px;color:var(--muted)}
+.mapLandmarkBtns{display:flex;gap:6px;flex-shrink:0}
+.mapTip{font-size:11px;color:var(--muted);background:#f3ece6;padding:10px 13px;border-radius:5px;margin-bottom:16px;line-height:1.6}
+.memo{background:#f0e8e3;border:1px solid #e6d9d1;padding:15px;margin-top:22px}
+.memo h3{font:italic 20px Georgia;margin:0 0 10px}
+.memo label{display:block;font-size:13px;padding:6px 0}
+.memo input{accent-color:#b98586;margin-right:8px}
+footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 10px}
+.cat{position:fixed;right:15px;bottom:18px;width:58px;height:58px;border-radius:50%;background:#eee1dc;border:1px solid #d9c8c1;display:grid;place-items:center;font-size:27px;box-shadow:0 5px 20px #5b40301c;z-index:5;cursor:pointer}
+@media(min-width:650px){.wrap{padding-left:28px;padding-right:28px}.hero{min-height:410px}.card img{height:210px}}
+@media(max-width:480px){.placeMapBar{margin-left:0}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div class="brand">seoul, softly</div><div class="tiny">TRAVEL JOURNAL · 2027</div></header>
+  <section class="hero"><div class="stamp">little<br>moments</div><div class="heroText"><small>JAN 29 — FEB 02, 2027</small><h1>Dear Seoul,</h1><p>一场冬日里的小小出走</p></div></section>
+  <div class="intro"><h2>our little itinerary</h2><span>2 PEOPLE · 5 DAYS</span></div>
+  <div class="tabs">
+    <button type="button" class="active" onclick="showTab('plan', this)">行程手帐</button>
+    <button type="button" onclick="showTab('inspo', this)">灵感收藏</button>
+    <button type="button" onclick="showTab('map', this)">地图路线</button>
+    <button type="button" onclick="showTab('memo', this)">出行备忘</button>
+  </div>
+
+  <section id="plan">
+    <div id="daysContainer"></div>
+    <div class="actions">
+      <select id="daySelect" aria-label="选择日期"></select>
+      <button type="button" onclick="addPlace()">＋ 添加一个地点</button>
+      <button type="button" onclick="savePlan()">保存我的修改</button>
+    </div>
+  </section>
+
+  <section id="inspo" hidden>
+    <div class="intro"><h2>collected moments</h2><span>PLACES · LITTLE FINDS</span></div>
+    <div class="cards">
+      <div class="card"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700"><b>pretty cafés</b><small>找一家有漂亮甜点的咖啡馆</small></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=700"><b>shopping notes</b><small>彩妆、护肤与小众买手店</small></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=700"><b>little objects</b><small>文具、饰品、生活杂货</small></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=700"><b>soft flowers</b><small>把喜欢的碎花和颜色收进旅程</small></div>
+    </div>
+  </section>
+
+  <section id="map" hidden>
+    <div class="intro"><h2>route by day</h2><span>NAVER · AMAP LINKS</span></div>
+    <div class="mapTip">Naver 与高德地图无法稳定直接嵌入网页，这里按天汇总了行程地标，点按钮直接跳转搜索或导航。</div>
+    <div id="mapSummary"></div>
+  </section>
+
+  <section id="memo" hidden>
+    <div class="intro"><h2>before we go</h2><span>DON'T FORGET</span></div>
+    <div class="memo" id="memoList">
+      <h3>travel checklist</h3>
+      <label><input type="checkbox" data-key="doc">护照、机票与酒店订单</label>
+      <label><input type="checkbox" data-key="cash">交通卡与少量韩元现金</label>
+      <label><input type="checkbox" data-key="power">充电器、转换插头、充电宝</label>
+      <label><input type="checkbox" data-key="cloth">保暖外套、围巾与舒适鞋</label>
+      <label><input type="checkbox" data-key="term">确认机场名称与返程航站楼</label>
+      <label><input type="checkbox" data-key="night">确认深夜去机场的交通方案</label>
+    </div>
+    <div class="memo"><h3>stay</h3><p>24号旅馆首尔站店<br><span style="color:#92877f">酒店具体地址请以订单为准</span></p></div>
+  </section>
+
+  <footer>made with little daydreams · seoul 2027</footer>
+</main>
+<button type="button" class="cat" onclick="this.textContent=this.textContent==='🐈'?'🦌':'🐈'">🐈</button>
+
 <script>
-const STORAGE_KEY='seoulSoftlyPlanV2';
-const DEFAULT_DAYS=[
-{title:'01 / Arrival',date:'THU · 01.29',note:'抵达首尔 · 放慢一点开始',places:[{time:'17:50',name:'抵达首尔机场',note:'机场 → 首尔站附近酒店',href:'https://map.naver.com/p/search/Incheon%20International%20Airport'},{time:'晚上',name:'24号旅馆首尔站店',note:'入住、整理行李、附近简单吃饭',href:'https://map.naver.com/p/search/24%20Guesthouse%20Seoul%20Station'},{time:'可选',name:'明洞夜逛',note:'如果抵达后还有精神，再去逛一会儿',href:'https://map.naver.com/p/search/Myeongdong'}]},
-{title:'02 / Old Seoul',date:'FRI · 01.30',note:'韩屋、老街与漂亮咖啡馆',places:[{time:'上午',name:'景福宫',note:'传统建筑与冬日庭院',href:'https://map.naver.com/p/search/Gyeongbokgung'},{time:'中午',name:'北村韩屋村',note:'慢慢散步，注意居民区安静规定',href:'https://map.naver.com/p/search/Bukchon%20Hanok%20Village'},{time:'下午',name:'仁寺洞 · 益善洞',note:'小店、甜品与咖啡馆',href:'https://map.naver.com/p/search/Ikseon-dong'}]},
-{title:'03 / Soft pink day',date:'SAT · 01.31',note:'江南散步 · 拍贴 · 汉江夜景',places:[{time:'上午',name:'狎鸥亭 / 新沙洞',note:'街区逛店、买护肤和彩妆',href:'https://map.naver.com/p/search/Apgujeong'},{time:'下午',name:'人生四宫格拍贴',note:'沿街选择喜欢的拍贴店',href:'https://map.naver.com/p/search/Korean%20photo%20booth%20Apgujeong'},{time:'傍晚',name:'盘浦汉江公园',note:'根据天气和体感决定是否前往',href:'https://map.naver.com/p/search/Banpo%20Hangang%20Park'}]},
-{title:'04 / Last pages',date:'SUN · 02.01',note:'首尔最后一天 · 深夜前往机场',places:[{time:'上午',name:'南山公园 / 首尔塔周边',note:'城市风景与散步',href:'https://map.naver.com/p/search/N%20Seoul%20Tower'},{time:'下午',name:'梨泰院',note:'街区闲逛、吃晚餐',href:'https://map.naver.com/p/search/Itaewon'},{time:'夜间',name:'回酒店取行李 → 机场',note:'请按航班时间预留充足交通时间',href:'https://map.naver.com/p/search/Seoul%20Station'}]}];
-function show(id,b){['plan','inspo','map','memo'].forEach(x=>document.getElementById(x).hidden=x!==id);document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
-function buildNaverUrl(name){const q=(name||'').trim();return q?'https://map.naver.com/p/search/'+encodeURIComponent(q):'https://map.naver.com/'}
-function createPlaceEl(place={}){const row=document.createElement('div');row.className='place';const time=document.createElement('input');time.className='timeInput';time.value=place.time||'待定';time.placeholder='时间';const info=document.createElement('div');const title=document.createElement('input');title.className='titleInput';title.value=place.name||'';title.placeholder='写下想去的地点';const note=document.createElement('input');note.className='noteInput';note.value=place.note||'点击右侧地图搜索';note.placeholder='备注或路线说明';info.append(title,note);const meta=document.createElement('div');meta.className='placeMeta';const link=document.createElement('a');link.target='_blank';link.rel='noopener';link.href=place.href||buildNaverUrl(place.name);link.textContent='地图 ↗';title.addEventListener('input',()=>{link.href=buildNaverUrl(title.value)});const del=document.createElement('button');del.type='button';del.className='miniBtn';del.textContent='删除';del.onclick=()=>row.remove();meta.append(link,del);row.append(time,info,meta);return row}
-function renderDays(days){const container=document.getElementById('daysContainer'),select=document.getElementById('daySelect');container.innerHTML='';select.innerHTML='';days.forEach((day,i)=>{const sec=document.createElement('div');sec.className='day';sec.innerHTML=`<div class="dayHead"><h3>${day.title}</h3><small>${day.date}</small></div><p class="dayNote">${day.note}</p><div class="places"></div>`;const list=sec.querySelector('.places');(day.places||[]).forEach(p=>list.appendChild(createPlaceEl(p)));container.appendChild(sec);const opt=document.createElement('option');opt.value=i;opt.textContent=`${day.title}（${day.date}）`;select.appendChild(opt)});select.value=String(days.length-1)}
-function addPlace(){
-  const select = document.getElementById('daySelect');
-  const idx = Number(select.value);
-  const day = document.querySelectorAll('#plan .day')[idx];
+var STORAGE_KEY = 'seoulSoftlyPlanV5';
+var MEMO_KEY = 'seoulSoftlyMemoV3';
+
+var DEFAULT_DAYS = [
+  {
+    title: '01 / Arrival',
+    date: 'THU · 01.29',
+    note: '抵达首尔 · 放慢一点开始',
+    places: [
+      { time: '17:50', name: '抵达首尔机场', note: '机场 → 首尔站附近酒店', query: 'Incheon International Airport', cnQuery: '仁川国际机场' },
+      { time: '晚上', name: '24号旅馆首尔站店', note: '入住、整理行李、附近简单吃饭', query: '24 Guesthouse Seoul Station', cnQuery: '24 Guesthouse Seoul Station 首尔站' },
+      { time: '可选', name: '明洞夜逛', note: '如果抵达后还有精神，再去逛一会儿', query: 'Myeongdong Seoul', cnQuery: '韩国首尔明洞' }
+    ]
+  },
+  {
+    title: '02 / Old Seoul',
+    date: 'FRI · 01.30',
+    note: '韩屋、老街与漂亮咖啡馆',
+    places: [
+      { time: '上午', name: '景福宫', note: '传统建筑与冬日庭院', query: 'Gyeongbokgung Palace', cnQuery: '韩国首尔景福宫' },
+      { time: '中午', name: '北村韩屋村', note: '慢慢散步，注意居民区安静规定', query: 'Bukchon Hanok Village', cnQuery: '韩国首尔北村韩屋村' },
+      { time: '下午', name: '仁寺洞 · 益善洞', note: '小店、甜品与咖啡馆', query: 'Ikseon-dong Seoul', cnQuery: '韩国首尔益善洞' }
+    ]
+  },
+  {
+    title: '03 / Soft pink day',
+    date: 'SAT · 01.31',
+    note: '江南散步 · 拍贴 · 汉江夜景',
+    places: [
+      { time: '上午', name: '狎鸥亭 / 新沙洞', note: '街区逛店、买护肤和彩妆', query: 'Apgujeong Seoul', cnQuery: '韩国首尔狎鸥亭' },
+      { time: '下午', name: '人生四宫格拍贴', note: '沿街选择喜欢的拍贴店', query: 'Photo booth Apgujeong', cnQuery: '韩国首尔狎鸥亭 拍贴' },
+      { time: '傍晚', name: '盘浦汉江公园', note: '根据天气和体感决定是否前往', query: 'Banpo Hangang Park', cnQuery: '韩国首尔盘浦汉江公园' }
+    ]
+  },
+  {
+    title: '04 / Last pages',
+    date: 'SUN · 02.01',
+    note: '首尔最后一天 · 深夜前往机场',
+    places: [
+      { time: '上午', name: '南山公园 / 首尔塔周边', note: '城市风景与散步', query: 'N Seoul Tower', cnQuery: '韩国首尔塔' },
+      { time: '下午', name: '梨泰院', note: '街区闲逛、吃晚餐', query: 'Itaewon Seoul', cnQuery: '韩国首尔梨泰院' },
+      { time: '夜间', name: '回酒店取行李 → 机场', note: '请按航班时间预留充足交通时间', query: 'Seoul Station', cnQuery: '韩国首尔站' }
+    ]
+  }
+];
+
+function naverUrl(q) {
+  var s = String(q || '').trim();
+  return s ? 'https://map.naver.com/p/search/' + encodeURIComponent(s) : 'https://map.naver.com/';
+}
+
+function amapUrl(q) {
+  var s = String(q || '').trim();
+  return s ? 'https://ditu.amap.com/search?query=' + encodeURIComponent(s) : 'https://ditu.amap.com/';
+}
+
+function createPlaceEl(place) {
+  place = place || {};
+  var row = document.createElement('div');
+  row.className = 'place';
+
+  var main = document.createElement('div');
+  main.className = 'placeMain';
+
+  var time = document.createElement('input');
+  time.className = 'timeInput';
+  time.value = place.time || '待定';
+  time.placeholder = '时间';
+
+  var info = document.createElement('div');
+  var title = document.createElement('input');
+  title.className = 'titleInput';
+  title.value = place.name || '';
+  title.placeholder = '写下想去的地点';
+
+  var note = document.createElement('input');
+  note.className = 'noteInput';
+  note.value = place.note || '';
+  note.placeholder = '备注或路线说明';
+  info.appendChild(title);
+  info.appendChild(note);
+
+  var actions = document.createElement('div');
+  actions.className = 'placeActions';
+
+  var locBtn = document.createElement('button');
+  locBtn.type = 'button';
+  locBtn.className = 'miniBtn';
+  locBtn.textContent = '位置';
+  locBtn.onclick = function () {
+    row.classList.toggle('open');
+  };
+
+  var del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'miniBtn';
+  del.textContent = '删除';
+  del.onclick = function () {
+    row.parentNode.removeChild(row);
+  };
+
+  actions.appendChild(locBtn);
+  actions.appendChild(del);
+  main.appendChild(time);
+  main.appendChild(info);
+  main.appendChild(actions);
+
+  var bar = document.createElement('div');
+  bar.className = 'placeMapBar';
+
+  var nA = document.createElement('a');
+  nA.className = 'mapChip naver';
+  nA.target = '_blank';
+  nA.rel = 'noopener';
+  nA.textContent = 'Naver 地图 ↗';
+  nA.href = place.naverHref || naverUrl(place.query || place.name);
+
+  var aA = document.createElement('a');
+  aA.className = 'mapChip amap';
+  aA.target = '_blank';
+  aA.rel = 'noopener';
+  aA.textContent = '高德地图 ↗';
+  aA.href = place.amapHref || amapUrl(place.cnQuery || (place.name ? '韩国首尔 ' + place.name : ''));
+
+  title.oninput = function () {
+    nA.href = naverUrl(title.value);
+    aA.href = amapUrl(title.value ? '韩国首尔 ' + title.value : '');
+  };
+
+  bar.appendChild(nA);
+  bar.appendChild(aA);
+  row.appendChild(main);
+  row.appendChild(bar);
+  return row;
+}
+
+function renderDays(days) {
+  var container = document.getElementById('daysContainer');
+  var select = document.getElementById('daySelect');
+  container.innerHTML = '';
+  select.innerHTML = '';
+
+  for (var i = 0; i < days.length; i++) {
+    var day = days[i];
+    var sec = document.createElement('div');
+    sec.className = 'day';
+
+    var head = document.createElement('div');
+    head.className = 'dayHead';
+    var h3 = document.createElement('h3');
+    h3.textContent = day.title || '';
+    var sm = document.createElement('small');
+    sm.textContent = day.date || '';
+    head.appendChild(h3);
+    head.appendChild(sm);
+
+    var p = document.createElement('p');
+    p.className = 'dayNote';
+    p.textContent = day.note || '';
+
+    var list = document.createElement('div');
+    list.className = 'places';
+    var pls = Array.isArray(day.places) ? day.places : [];
+    for (var j = 0; j < pls.length; j++) {
+      list.appendChild(createPlaceEl(pls[j]));
+    }
+
+    sec.appendChild(head);
+    sec.appendChild(p);
+    sec.appendChild(list);
+    container.appendChild(sec);
+
+    var opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = day.title + '（' + day.date + '）';
+    select.appendChild(opt);
+  }
+  if (days.length > 0) {
+    select.value = String(days.length - 1);
+  }
+}
+
+function collectPlan() {
+  var dayEls = document.querySelectorAll('#plan .day');
+  var out = [];
+  for (var i = 0; i < dayEls.length; i++) {
+    var dayEl = dayEls[i];
+    var placeEls = dayEl.querySelectorAll('.place');
+    var places = [];
+    for (var j = 0; j < placeEls.length; j++) {
+      var row = placeEls[j];
+      places.push({
+        time: row.querySelector('.timeInput').value,
+        name: row.querySelector('.titleInput').value,
+        note: row.querySelector('.noteInput').value,
+        naverHref: row.querySelector('.mapChip.naver').href,
+        amapHref: row.querySelector('.mapChip.amap').href
+      });
+    }
+    out.push({
+      title: dayEl.querySelector('h3').textContent,
+      date: dayEl.querySelector('small').textContent,
+      note: dayEl.querySelector('.dayNote').textContent,
+      places: places
+    });
+  }
+  return out;
+}
+
+function renderMapSummary() {
+  var wrap = document.getElementById('mapSummary');
+  wrap.innerHTML = '';
+  var days = collectPlan();
+
+  for (var i = 0; i < days.length; i++) {
+    var day = days[i];
+    var card = document.createElement('div');
+    card.className = 'mapDayCard';
+
+    var head = document.createElement('div');
+    head.className = 'mapDayHead';
+    var h3 = document.createElement('h3');
+    h3.textContent = day.title;
+    var sm = document.createElement('small');
+    sm.textContent = day.date;
+    head.appendChild(h3);
+    head.appendChild(sm);
+    card.appendChild(head);
+
+    var valid = [];
+    for (var j = 0; j < day.places.length; j++) {
+      if (String(day.places[j].name || '').trim()) valid.push(day.places[j]);
+    }
+
+    if (valid.length === 0) {
+      var empty = document.createElement('p');
+      empty.style.cssText = 'font-size:12px;color:#92877f;margin:6px 0 0';
+      empty.textContent = '这一天暂时还没有添加地点';
+      card.appendChild(empty);
+    } else {
+      for (var k = 0; k < valid.length; k++) {
+        var pl = valid[k];
+        var item = document.createElement('div');
+        item.className = 'mapLandmark';
+
+        var info = document.createElement('div');
+        info.className = 'mapLandmarkInfo';
+        var b = document.createElement('b');
+        b.textContent = (pl.time ? pl.time + ' · ' : '') + pl.name;
+        info.appendChild(b);
+        if (pl.note) {
+          var noteEl = document.createElement('small');
+          noteEl.textContent = pl.note;
+          info.appendChild(noteEl);
+        }
+
+        var btns = document.createElement('div');
+        btns.className = 'mapLandmarkBtns';
+
+        var nA = document.createElement('a');
+        nA.className = 'mapChip naver';
+        nA.target = '_blank';
+        nA.rel = 'noopener';
+        nA.href = pl.naverHref;
+        nA.textContent = 'Naver ↗';
+
+        var aA = document.createElement('a');
+        aA.className = 'mapChip amap';
+        aA.target = '_blank';
+        aA.rel = 'noopener';
+        aA.href = pl.amapHref;
+        aA.textContent = '高德 ↗';
+
+        btns.appendChild(nA);
+        btns.appendChild(aA);
+        item.appendChild(info);
+        item.appendChild(btns);
+        card.appendChild(item);
+      }
+    }
+    wrap.appendChild(card);
+  }
+}
+
+function showTab(id, b) {
+  var ids = ['plan', 'inspo', 'map', 'memo'];
+  for (var i = 0; i < ids.length; i++) {
+    document.getElementById(ids[i]).hidden = (ids[i] !== id);
+  }
+  var btns = document.querySelectorAll('.tabs button');
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].classList.remove('active');
+  }
+  b.classList.add('active');
+  if (id === 'map') renderMapSummary();
+}
+
+function addPlace() {
+  var idx = Number(document.getElementById('daySelect').value);
+  var day = document.querySelectorAll('#plan .day')[idx];
   if (!day) return;
-
-  day.querySelector('.places').appendChild(createPlaceEl({
-    time: '待定',
-    name: '',
-    note: '点击右侧地图搜索'
-  }));
+  var row = createPlaceEl({ time: '待定', name: '', note: '' });
+  row.classList.add('open');
+  day.querySelector('.places').appendChild(row);
 }
 
-function collectPlan(){
-  return [...document.querySelectorAll('#plan .day')].map(day => ({
-    title: day.querySelector('h3').textContent,
-    date: day.querySelector('small').textContent,
-    note: day.querySelector('.dayNote').textContent,
-    places: [...day.querySelectorAll('.place')].map(row => ({
-      time: row.querySelector('.timeInput').value,
-      name: row.querySelector('.titleInput').value,
-      note: row.querySelector('.noteInput').value,
-      href: row.querySelector('.placeMeta a').href
-    }))
-  }));
+function savePlan() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collectPlan()));
+    alert('修改已保存 ♡');
+  } catch (e) {
+    alert('当前环境不支持本地保存');
+  }
 }
 
-function save(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(collectPlan()));
-  alert('修改已保存在这台设备上 ♡');
+function initMemo() {
+  var state = {};
+  try {
+    state = JSON.parse(localStorage.getItem(MEMO_KEY)) || {};
+  } catch (e) {}
+  var cbs = document.querySelectorAll('#memoList input[type="checkbox"]');
+  for (var i = 0; i < cbs.length; i++) {
+    (function (cb) {
+      var k = cb.getAttribute('data-key');
+      if (k && state[k]) cb.checked = true;
+      cb.onchange = function () {
+        state[k] = cb.checked;
+        try { localStorage.setItem(MEMO_KEY, JSON.stringify(state)); } catch (e) {}
+      };
+    })(cbs[i]);
+  }
 }
 
-window.addEventListener('load', () => {
-  let saved = null;
+(function init() {
+  var saved = null;
   try {
     saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-  } catch (error) {}
-  renderDays(Array.isArray(saved) && saved.length ? saved : DEFAULT_DAYS);
-});
-</script></body></html>
+  } catch (e) {}
+  if (Array.isArray(saved) && saved.length > 0) {
+    renderDays(saved);
+  } else {
+    renderDays(DEFAULT_DAYS);
+  }
+  initMemo();
+})();
+</script>
+</body>
+</html>
