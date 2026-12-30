@@ -663,6 +663,98 @@ function tileImage(z, x, y, onReady) {
   img.src = 'https://' + 'abc'[(x + y) % 3] + '.tile.openstreetmap.de/' + z + '/' + x + '/' + y + '.png';
   return null;
 }
+// 按地点类型配图标（像地图 App 的圆形图标徽章）
+function iconForPlace(pl) {
+  var s = ((pl.name || '') + ' ' + (pl.note || '') + ' ' + (pl.query || '')).toLowerCase();
+  if (/机场|공항|airport/.test(s)) return 'plane';
+  if (/滑冰|스케이트|冰场/.test(s)) return 'ice';
+  if (/mono|四宫格|拍照|打卡|photo|네컷|맨션/.test(s)) return 'camera';
+  if (/咖啡|카페|cafe|coffee/.test(s)) return 'cafe';
+  if (/景福宫|경복궁|宫|palace/.test(s)) return 'palace';
+  if (/南山|首尔塔|타워|tower/.test(s)) return 'tower';
+  if (/汉江|한강|river/.test(s)) return 'river';
+  if (/首尔林|서울숲|公园|공원|park|林/.test(s)) return 'tree';
+  if (/梨大|대학|大学|학교|school/.test(s)) return 'school';
+  if (/日落|梨泰院|이태원|sunset/.test(s)) return 'sun';
+  if (/吃饭|맛집|餐厅|음식|food/.test(s)) return 'food';
+  if (/olive|逛街|购物|쇼핑|圣水|성수|狎鸥亭|압구정|明洞|명동|shop/.test(s)) return 'bag';
+  if (/站|地铁|역|station|train/.test(s)) return 'train';
+  return 'pin';
+}
+// 在当前原点画小图标（范围约 -10..10），color 为线条色
+function drawPlaceIcon(ctx, type, color) {
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color;
+  ctx.lineWidth = 1.9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  function circ(x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); if (fill) ctx.fill(); else ctx.stroke(); }
+  function rect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.stroke();
+  }
+  if (type === 'plane') {
+    ctx.beginPath();
+    ctx.moveTo(9, -2); ctx.quadraticCurveTo(2, -3, -3, -9); ctx.lineTo(-5, -9); ctx.lineTo(-4, -3);
+    ctx.lineTo(-8, 1); ctx.lineTo(-9, -1); ctx.lineTo(-10, 3); ctx.lineTo(-4, 3);
+    ctx.lineTo(-3, 9); ctx.lineTo(-1, 9); ctx.lineTo(2, 3); ctx.quadraticCurveTo(7, 2, 9, -2);
+    ctx.closePath(); ctx.fill();
+  } else if (type === 'train') {
+    rect(-6, -9, 12, 13, 3); line(-6, -2, 6, -2);
+    circ(-3, 1.5, 1.1, true); circ(3, 1.5, 1.1, true);
+    line(-4, 4, -7, 9); line(4, 4, 7, 9); line(-7, 9, 7, 9);
+  } else if (type === 'bag') {
+    ctx.beginPath(); ctx.moveTo(-7, -3); ctx.lineTo(7, -3); ctx.lineTo(6, 9); ctx.lineTo(-6, 9); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -3, 4, Math.PI, 0); ctx.stroke();
+  } else if (type === 'cafe') {
+    ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(5, -4); ctx.lineTo(4, 6); ctx.quadraticCurveTo(0, 9, -4, 6); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(6.5, 0, 3, -1.2, 1.2); ctx.stroke();
+    line(-3, -9, -3, -6.5); line(1.5, -9, 1.5, -6.5);
+  } else if (type === 'palace') {
+    ctx.beginPath(); ctx.moveTo(-10, -3); ctx.quadraticCurveTo(0, -9, 10, -3); ctx.quadraticCurveTo(0, -5.5, -10, -3); ctx.stroke();
+    line(-7, 0, 7, 0); line(-7, 0, -7, 8); line(7, 0, 7, 8); line(0, 0, 0, 8); line(-9, 8, 9, 8);
+  } else if (type === 'tower') {
+    line(0, -10, 0, -6); circ(0, -4, 2.6);
+    ctx.beginPath(); ctx.moveTo(-1.8, -1.5); ctx.lineTo(-4, 9); ctx.moveTo(1.8, -1.5); ctx.lineTo(4, 9); ctx.stroke();
+    line(-3, 4, 3, 4); line(-5, 9, 5, 9);
+  } else if (type === 'river') {
+    [-5, 0, 5].forEach(function (y) {
+      ctx.beginPath();
+      ctx.moveTo(-9, y); ctx.quadraticCurveTo(-4.5, y - 3.5, 0, y); ctx.quadraticCurveTo(4.5, y + 3.5, 9, y);
+      ctx.stroke();
+    });
+  } else if (type === 'tree') {
+    circ(0, -4, 5.5); line(0, 1, 0, 9); line(-5, 9, 5, 9);
+  } else if (type === 'ice') {
+    [0, 60, 120].forEach(function (deg) {
+      var a = deg * Math.PI / 180, x = Math.cos(a) * 8.5, y = Math.sin(a) * 8.5;
+      line(-x, -y, x, y);
+    });
+    circ(0, 0, 1.6, true);
+  } else if (type === 'camera') {
+    rect(-9, -5, 18, 13, 2.5); circ(0, 1.5, 3.6);
+    ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(-2.5, -8); ctx.lineTo(2.5, -8); ctx.lineTo(4, -5); ctx.stroke();
+    circ(6, -1.5, 1, true);
+  } else if (type === 'school') {
+    ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(10, -3); ctx.lineTo(0, 1); ctx.lineTo(-10, -3); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-5, -0.5); ctx.lineTo(-5, 5); ctx.quadraticCurveTo(0, 8, 5, 5); ctx.lineTo(5, -0.5); ctx.stroke();
+    line(10, -3, 10, 4);
+  } else if (type === 'sun') {
+    ctx.beginPath(); ctx.arc(0, 3, 5, Math.PI, 0); ctx.stroke();
+    line(-9, 3, 9, 3); line(-6, 8, 6, 8);
+    line(0, -8, 0, -5); line(-7, -5, -5, -3); line(7, -5, 5, -3);
+  } else if (type === 'food') {
+    line(-5, -9, -5, -3); line(-8, -9, -8, -4); ctx.beginPath(); ctx.arc(-6.5, -4, 1.5, Math.PI, 0, true); ctx.stroke();
+    line(-6.5, -2.5, -6.5, 9);
+    ctx.beginPath(); ctx.moveTo(6, -9); ctx.quadraticCurveTo(9, -3, 6, 1); ctx.lineTo(6, 9); ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(0, 9); ctx.bezierCurveTo(-7, 1, -8, -3, -5, -6.5);
+    ctx.bezierCurveTo(-2, -10, 2, -10, 5, -6.5); ctx.bezierCurveTo(8, -3, 7, 1, 0, 9);
+    ctx.stroke(); circ(0, -4, 2.4, true);
+  }
+  ctx.restore();
+}
 function initRouteMap(mapEl, pts, dayIdx) {
   if (!pts.length) return false;
   var token = ++routeMapToken;
@@ -733,24 +825,26 @@ function initRouteMap(mapEl, pts, dayIdx) {
       });
       ctx.setLineDash([]);
     }
-    // 编号粉色标记（水滴形）
+    // 圆形图标徽章标记（白底圆圈+类型图标，选中变深底，编号小角标）
     markerPx.forEach(function (m, i) {
+      var isActive = (i === active);
       ctx.save();
       ctx.translate(m.x, m.y);
-      ctx.shadowColor = 'rgba(91,64,48,.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, 4);
-      ctx.bezierCurveTo(-13, -8, -14, -22, 0, -24);
-      ctx.bezierCurveTo(14, -22, 13, -8, 0, 4);
-      ctx.closePath();
-      ctx.fillStyle = (i === active) ? '#7d9b76' : '#c98f91';
+      ctx.shadowColor = 'rgba(60,50,40,.35)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fillStyle = isActive ? '#26221f' : '#ffffff';
       ctx.fill();
       ctx.shadowColor = 'transparent';
-      ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = isActive ? '#26221f' : 'rgba(120,105,90,.35)'; ctx.stroke();
+      drawPlaceIcon(ctx, iconForPlace(m.pt.pl), isActive ? '#ffffff' : '#4a423a');
+      // 编号小角标（右上粉色小圆）
+      ctx.beginPath(); ctx.arc(13, -13, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#c98f91'; ctx.fill();
+      ctx.lineWidth = 1.8; ctx.strokeStyle = '#fff'; ctx.stroke();
       ctx.fillStyle = '#fff';
-      ctx.font = '600 13px sans-serif';
+      ctx.font = '700 10px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(String(m.pt.n), 0, -14);
+      ctx.fillText(String(m.pt.n), 13, -12.5);
       ctx.restore();
     });
   }
@@ -759,7 +853,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
     var cx = ev.clientX - rect.left, cy = ev.clientY - rect.top;
     var best = -1, bestD = 30;
     markerPx.forEach(function (m, i) {
-      var d = Math.hypot(m.x - cx, m.y - (cy + 12));
+      var d = Math.hypot(m.x - cx, m.y - cy);
       if (d < bestD) { bestD = d; best = i; }
     });
     if (best >= 0) {
