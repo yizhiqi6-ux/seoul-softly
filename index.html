@@ -626,12 +626,41 @@ var routeLeafletMap = null;
 function destroyRouteMap() {
   if (routeLeafletMap) { try { routeLeafletMap.remove(); } catch (e) {} routeLeafletMap = null; }
 }
+// 四天写死中心+缩放，不依赖 fitBounds（容器隐藏/尺寸未定时它会算错：
+// 1.29 钻太深出灰图、其余天缩太小标记挤一簇）。ptsCount 是默认行程当天有坐标的地点数，
+// 地点数变了（新增/删除）就改按当天全部坐标算中心和缩放。
+var DAY_MAP_VIEW = [
+  { lat: 37.5640, lng: 126.9810, zoom: 15, ptsCount: 4 }, // 1.29 明洞一带
+  { lat: 37.5430, lng: 126.9930, zoom: 12, ptsCount: 4 }, // 1.30 梨大→狎鸥亭→梨泰院
+  { lat: 37.5450, lng: 126.9860, zoom: 12, ptsCount: 5 }, // 1.31 景福宫→南山→汉江→mono
+  { lat: 37.5100, lng: 126.7600, zoom: 10, ptsCount: 5 }  // 2.1 圣水→首尔林→仁川机场
+];
+function mapViewForDay(dayIdx, pts) {
+  var fixed = DAY_MAP_VIEW[dayIdx];
+  if (fixed && pts.length === fixed.ptsCount) return fixed;
+  var lats = pts.map(function (p) { return p.c.lat; });
+  var lngs = pts.map(function (p) { return p.c.lng; });
+  var latSpan = Math.max.apply(null, lats) - Math.min.apply(null, lats);
+  var lngSpan = Math.max.apply(null, lngs) - Math.min.apply(null, lngs);
+  var span = Math.max(latSpan * 1.4, lngSpan);
+  var zoom = span < 0.01 ? 15 : span < 0.03 ? 14 : span < 0.06 ? 13
+    : span < 0.12 ? 12 : span < 0.25 ? 11 : span < 0.55 ? 10 : 9;
+  return {
+    lat: (Math.max.apply(null, lats) + Math.min.apply(null, lats)) / 2,
+    lng: (Math.max.apply(null, lngs) + Math.min.apply(null, lngs)) / 2,
+    zoom: zoom
+  };
+}
 // 真实地图底图：街道瓦片 + 编号标记 + 连线看大致走向，可缩放拖动
-function initRouteMap(mapEl, pts) {
+function initRouteMap(mapEl, pts, dayIdx) {
   if (!pts.length || !window.L) return false;
   try {
-    // 缩放上限 16：再深街道细节也够看，且避免瓦片无数据时出现灰底
-    var map = L.map(mapEl, { scrollWheelZoom: true, attributionControl: true, maxZoom: 16, minZoom: 9 });
+    var view = mapViewForDay(dayIdx, pts);
+    // 中心+缩放在建图时就写死，容器还没量出尺寸也不会按错误缩放去拉瓦片
+    var map = L.map(mapEl, {
+      center: [view.lat, view.lng], zoom: view.zoom,
+      scrollWheelZoom: true, attributionControl: true, maxZoom: 16, minZoom: 9
+    });
     routeLeafletMap = map;
     map.attributionControl.setPrefix(false);
     // 免 key 瓦片：OSM-DE 为主（实测首尔 z13–16 都有街道数据）；
@@ -670,22 +699,24 @@ function initRouteMap(mapEl, pts) {
       L.polyline(latlngs, { color: '#ffffff', weight: 7, opacity: 0.85 }).addTo(map);
       L.polyline(latlngs, { color: '#c98f91', weight: 3.5, opacity: 0.95, dashArray: '7 6' }).addTo(map);
     }
-    // 框住当天全部点：padding 留边、maxZoom 封顶 16（地点很集中时也不会钻进无瓦片的深缩放）
-    function fitDay() {
+    // 只 invalidateSize + setView 到写死的中心缩放，绝不 fitBounds 自动算
+    function applyView() {
       if (routeLeafletMap !== map) return;
       try {
         map.invalidateSize();
-        if (latlngs.length > 1) {
-          map.fitBounds(L.latLngBounds(latlngs), { padding: [36, 36], maxZoom: 16 });
-        } else {
-          map.setView(latlngs[0], 15);
-        }
+        map.setView([view.lat, view.lng], view.zoom, { animate: false });
       } catch (e) {}
     }
-    fitDay();
-    // 切天/切页后容器尺寸可能刚稳定，invalidateSize 后重新 fit，避免按错误尺寸算缩放（标记挤一簇）
-    setTimeout(fitDay, 60);
-    setTimeout(fitDay, 300);
+    applyView();
+    setTimeout(applyView, 60);
+    setTimeout(applyView, 300);
+    // 地图板块滚入视口时容器尺寸才真正稳定，再校正一次（只校正一次，不打扰她手动缩放）
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries[0] && entries[0].isIntersecting) { applyView(); io.disconnect(); }
+      }, { threshold: 0.1 });
+      io.observe(mapEl);
+    }
     return true;
   } catch (e) {
     destroyRouteMap();
@@ -825,7 +856,7 @@ function renderMapSummary() {
   webRoute.textContent = '没装 App？打开 Naver 网页版（选 대중교통 地铁）';
   card.appendChild(webRoute);
   wrap.appendChild(card);
-  if (pts.length && !initRouteMap(mapEl, pts)) drawFallbackMap(mapEl, pts);
+  if (pts.length && !initRouteMap(mapEl, pts, mapDayIdx)) drawFallbackMap(mapEl, pts);
 }
 
 function showTab(id, b) {
