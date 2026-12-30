@@ -69,9 +69,9 @@ a{color:inherit}
 .mapLandmarkInfo small{font-size:13px;color:var(--muted)}
 .mapLandmarkBtns{display:flex;gap:6px;flex-shrink:0}
 .routeMap{position:relative;height:380px;border-radius:12px;overflow:hidden;background:#eef0ea;border:1px solid var(--line);margin-bottom:12px}
-.routeMap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.routeMap canvas:active{cursor:grabbing}
+.routeMap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}.routeMap canvas:active{cursor:grabbing}
 .mapExpandBtn{position:absolute;right:10px;top:10px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,253,250,.94);color:#6d5350;font-size:19px;cursor:pointer;box-shadow:0 2px 10px #5b403026;display:grid;place-items:center}
-.routeMap.expanded{position:fixed;inset:0;height:auto!important;z-index:80;border-radius:0;margin:0;border:0}
+.routeMap.expanded{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:80;border-radius:0;margin:0;border:0}
 .mapAttrib{position:absolute;right:0;bottom:0;font-size:9px;background:rgba(255,253,250,.75);color:#a69a90;padding:1px 5px;z-index:3}
 .mapAttrib a{color:#a69a90;text-decoration:none}
 .mapPinLabel{position:absolute;transform:translate(-50%,-130%);background:#fffdfaf2;border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap;z-index:4;pointer-events:none;box-shadow:0 2px 8px #5b403022}
@@ -772,6 +772,9 @@ function initRouteMap(mapEl, pts, dayIdx) {
   label.className = 'mapPinLabel'; label.style.display = 'none';
   mapEl.appendChild(label);
   var active = -1, markerPx = [];
+  var isFixedView = DAY_MAP_VIEW[dayIdx] === view;
+  // 默认四天用写死缩放；只有 2.1 在窄屏可降到 z9。自定义地点最多降 1 级。
+  var fitFloor = isFixedView ? (dayIdx === 3 ? 9 : view.zoom) : Math.max(9, view.zoom - 1);
   var state = { lat: view.lat, lng: view.lng, zoom: view.zoom, fitted: false };
   var expandBtn = document.createElement('button');
   expandBtn.type = 'button'; expandBtn.className = 'mapExpandBtn';
@@ -781,6 +784,8 @@ function initRouteMap(mapEl, pts, dayIdx) {
     var on = mapEl.classList.toggle('expanded');
     expandBtn.textContent = on ? '✕' : '⛶';
     document.body.style.overflow = on ? 'hidden' : '';
+    // 等全屏/恢复布局完成后再按新尺寸重设 canvas 并重画，避免右侧空白
+    requestAnimationFrame(function () { requestAnimationFrame(draw); });
     setTimeout(draw, 60); setTimeout(draw, 300);
   });
 
@@ -789,6 +794,8 @@ function initRouteMap(mapEl, pts, dayIdx) {
     var w = mapEl.clientWidth || 360;
     var h = mapEl.clientHeight || 380;
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -797,8 +804,9 @@ function initRouteMap(mapEl, pts, dayIdx) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#eef0ea';
     ctx.fillRect(0, 0, w, h);
-    if (!state.fitted) { // 首次：窄屏自动降缩放保证标记在框内，之后由手势控制
-      while (state.zoom > 9) {
+    if (!state.fitted && w >= 200 && h >= 200) {
+      // 首次适配只在容器尺寸可信时做，且不低于 fitFloor，避免标记挤成一簇
+      while (state.zoom > fitFloor) {
         var cc = projectPx(state.lat, state.lng, state.zoom);
         var fits = pts.every(function (pt) {
           var pp = projectPx(pt.c.lat, pt.c.lng, state.zoom);
@@ -956,6 +964,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
     var rect = canvas.getBoundingClientRect();
     zoomAt(ev.clientX - rect.left, ev.clientY - rect.top, state.zoom + 1);
   });
+  window.addEventListener('resize', draw);
   draw();
   // 容器尺寸稳定后再画一次（切 tab 后宽度才准），只重画不改视野
   setTimeout(draw, 60);
