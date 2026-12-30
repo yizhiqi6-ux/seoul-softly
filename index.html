@@ -801,7 +801,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
   var isFixedView = !!view.fixed;
   // 默认四天用写死缩放且不许自动缩小；只有 2.1（含机场）在窄屏可降到 z9。
   var fitFloor = isFixedView ? (dayIdx === 3 ? 9 : view.zoom) : Math.max(9, view.zoom - 1);
-  var state = { lat: view.lat, lng: view.lng, zoom: view.zoom, fitted: false };
+  var state = { lat: view.lat, lng: view.lng, zoom: view.zoom, fitted: false, lastW: 0 };
   var expandBtn = document.createElement('button');
   expandBtn.type = 'button'; expandBtn.className = 'mapExpandBtn';
   expandBtn.textContent = '⛶'; expandBtn.title = '放大地图'; expandBtn.setAttribute('aria-label','放大地图');
@@ -846,6 +846,17 @@ function initRouteMap(mapEl, pts, dayIdx) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#eef0ea';
     ctx.fillRect(0, 0, w, h);
+    if (w >= 200 && h >= 200) {
+      if (!state.fitted) {
+        // 写死 zoom 按手机 360px 宽设计；宽屏同 zoom 视野宽数倍、标记挤一簇，
+        // 初始 zoom 按容器宽度补偿，保持地理视野范围与手机一致（360 宽不变，上限 17）
+        state.zoom = Math.min(17, view.zoom + Math.log2(Math.max(w, 360) / 360));
+      } else if (state.lastW >= 200 && w !== state.lastW) {
+        // 全屏/窗口 resize 宽度变化时同步调整 zoom，保持视野范围一致
+        state.zoom = Math.max(9, Math.min(17, state.zoom + Math.log2(w / state.lastW)));
+      }
+      state.lastW = w;
+    }
     if (!state.fitted && w >= 200 && h >= 200) {
       // 首次适配只在容器尺寸可信时做，且不低于 fitFloor，避免标记挤成一簇
       while (state.zoom > fitFloor) {
