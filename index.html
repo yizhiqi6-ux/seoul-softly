@@ -622,49 +622,35 @@ function destroyRouteMap() {
   routeMapToken++;
   if (routeMapCleanup) { var fn = routeMapCleanup; routeMapCleanup = null; fn(); }
 }
-var DAY_MAP_VIEW = [
-  { lat: 37.5640, lng: 126.9810, zoom: 15, ptsCount: 4 }, // 1.29 明洞一带
-  { lat: 37.5430, lng: 126.9930, zoom: 12, ptsCount: 4 }, // 1.30 梨大→狎鸥亭→梨泰院
-  { lat: 37.5450, lng: 126.9860, zoom: 12, ptsCount: 5 }, // 1.31 景福宫→南山→汉江→mono
-  { lat: 37.5100, lng: 126.7600, zoom: 10, ptsCount: 5 }  // 2.1 圣水→首尔林→仁川机场
-];
-function mapViewForDay(dayIdx, pts) {
-  var fixed = DAY_MAP_VIEW[dayIdx];
-  if (fixed) {
-    // 默认四天无条件用写死中心+缩放，不管本地地点数（用户改过数据也不能让缩放变小）。
-    // 仅当有地点坐标落在写死视图外（新增地点），才微调中心把它们框进来，缩放不变。
-    var view = { lat: fixed.lat, lng: fixed.lng, zoom: fixed.zoom, fixed: true };
-    if (!pts.length) return view;
-    var c = projectPx(view.lat, view.lng, view.zoom);
-    var halfW = 360 / 2 - 18, halfH = 380 / 2 - 18; // 按手机地图框名义尺寸判断
-    var minX = c.x, maxX = c.x, minY = c.y, maxY = c.y, outside = false;
-    pts.forEach(function (p) {
-      var pp = projectPx(p.c.lat, p.c.lng, view.zoom);
-      if (Math.abs(pp.x - c.x) > halfW || Math.abs(pp.y - c.y) > halfH) outside = true;
-      minX = Math.min(minX, pp.x); maxX = Math.max(maxX, pp.x);
-      minY = Math.min(minY, pp.y); maxY = Math.max(maxY, pp.y);
-    });
-    if (!outside) return view;
-    // 中心移到「写死中心 + 全部地点」包围盒中点，只挪中心不改缩放
-    var size = 256 * Math.pow(2, view.zoom);
-    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-    view.lng = cx / size * 360 - 180;
-    var n = Math.PI - 2 * Math.PI * cy / size;
-    view.lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
-    return view;
+// 初始视角：按当天全部地点的经纬度包围盒精确计算 zoom，
+// 使所有标记恰好框进容器（四边 padding 50px），中心 = 包围盒中心。
+// zoom 钳制 10-16；单点（或全部同坐标）用 z15。
+function fitViewForPts(pts, w, h) {
+  var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pts.forEach(function (p) {
+    var pp = projectPx(p.c.lat, p.c.lng, 0); // z0 世界像素，缩放时乘 2^zoom
+    if (pp.x < minX) minX = pp.x;
+    if (pp.x > maxX) maxX = pp.x;
+    if (pp.y < minY) minY = pp.y;
+    if (pp.y > maxY) maxY = pp.y;
+  });
+  var spanX = maxX - minX, spanY = maxY - minY;
+  var zoom;
+  if (spanX === 0 && spanY === 0) {
+    zoom = 15;
+  } else {
+    var availW = Math.max(w - 100, 50); // 左右各 padding 50
+    var availH = Math.max(h - 100, 50); // 上下各 padding 50
+    var zoomX = spanX > 0 ? Math.log2(availW / spanX) : Infinity;
+    var zoomY = spanY > 0 ? Math.log2(availH / spanY) : Infinity;
+    zoom = Math.max(9, Math.min(16, Math.min(zoomX, zoomY)));
   }
-  var lats = pts.map(function (p) { return p.c.lat; });
-  var lngs = pts.map(function (p) { return p.c.lng; });
-  var latSpan = Math.max.apply(null, lats) - Math.min.apply(null, lats);
-  var lngSpan = Math.max.apply(null, lngs) - Math.min.apply(null, lngs);
-  var span = Math.max(latSpan * 1.4, lngSpan);
-  var zoom = span < 0.01 ? 15 : span < 0.03 ? 14 : span < 0.06 ? 13
-    : span < 0.12 ? 12 : span < 0.25 ? 11 : span < 0.55 ? 10 : 9;
-  return {
-    lat: (Math.max.apply(null, lats) + Math.min.apply(null, lats)) / 2,
-    lng: (Math.max.apply(null, lngs) + Math.min.apply(null, lngs)) / 2,
-    zoom: zoom
-  };
+  // 包围盒中心（z0 像素）反投影回经纬度
+  var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  var lng = cx / 256 * 360 - 180;
+  var n = Math.PI - 2 * Math.PI * cy / 256;
+  var lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  return { lat: lat, lng: lng, zoom: zoom };
 }
 // 经纬度 -> 世界像素坐标（Web Mercator，瓦片 256px）
 function projectPx(lat, lng, zoom) {
@@ -786,7 +772,6 @@ function drawPlaceIcon(ctx, type, color) {
 function initRouteMap(mapEl, pts, dayIdx) {
   if (!pts.length) return false;
   var token = ++routeMapToken;
-  var view = mapViewForDay(dayIdx, pts);
   mapEl.innerHTML = '';
   var canvas = document.createElement('canvas');
   mapEl.appendChild(canvas);
@@ -798,10 +783,11 @@ function initRouteMap(mapEl, pts, dayIdx) {
   label.className = 'mapPinLabel'; label.style.display = 'none';
   mapEl.appendChild(label);
   var active = -1, markerPx = [];
-  var isFixedView = !!view.fixed;
-  // 默认四天用写死缩放且不许自动缩小；只有 2.1（含机场）在窄屏可降到 z9。
-  var fitFloor = isFixedView ? (dayIdx === 3 ? 9 : view.zoom) : Math.max(9, view.zoom - 1);
-  var state = { lat: view.lat, lng: view.lng, zoom: view.zoom, fitted: false, lastW: 0 };
+  // 初始视角在首次拿到可信容器尺寸时按包围盒算（fitViewForPts）；
+  // 切天会重新 initRouteMap，所以每次切天都重算。
+  // userMoved 后（手动缩放/拖动）容器尺寸变化只保持当前视角，不再重算。
+  var state = { lat: pts[0].c.lat, lng: pts[0].c.lng, zoom: 15,
+                fitted: false, userMoved: false, lastW: 0, lastH: 0 };
   var expandBtn = document.createElement('button');
   expandBtn.type = 'button'; expandBtn.className = 'mapExpandBtn';
   expandBtn.textContent = '⛶'; expandBtn.title = '放大地图'; expandBtn.setAttribute('aria-label','放大地图');
@@ -846,32 +832,17 @@ function initRouteMap(mapEl, pts, dayIdx) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#eef0ea';
     ctx.fillRect(0, 0, w, h);
-    if (w >= 200 && h >= 200) {
-      if (!state.fitted) {
-        // 写死 zoom 按手机 360px 宽设计；宽屏同 zoom 视野宽数倍、标记挤一簇，
-        // 初始 zoom 按容器宽度补偿，保持地理视野范围与手机一致（360 宽不变，上限 17）
-        state.zoom = Math.min(17, view.zoom + Math.log2(Math.max(w, 360) / 360));
-      } else if (state.lastW >= 200 && w !== state.lastW) {
-        // 全屏/窗口 resize 宽度变化时同步调整 zoom，保持视野范围一致
-        state.zoom = Math.max(9, Math.min(17, state.zoom + Math.log2(w / state.lastW)));
+    // 容器尺寸可信时：首次按包围盒算初始视角；之后尺寸变化（全屏展开/恢复、
+    // 窗口 resize、隐藏变可见）且用户没手动动过地图时，按新尺寸重算包围盒；
+    // 用户手动缩放/拖动后只保持当前中心和 zoom，不重算。
+    var cw = mapEl.clientWidth, ch = mapEl.clientHeight;
+    if (cw >= 200 && ch >= 200) {
+      if (!state.fitted || (!state.userMoved && (cw !== state.lastW || ch !== state.lastH))) {
+        var fit = fitViewForPts(pts, cw, ch);
+        state.lat = fit.lat; state.lng = fit.lng; state.zoom = fit.zoom;
+        state.fitted = true;
       }
-      state.lastW = w;
-    }
-    if (!state.fitted && w >= 200 && h >= 200) {
-      // 首次适配只在容器尺寸可信时做，且不低于 fitFloor，避免标记挤成一簇。
-      // fitFloor 必须和初始 zoom 一样加宽度补偿，否则宽屏切天时 zoom 会被降回写死值；
-      // 2.1 的下限 9 同样加补偿。
-      var compFloor = fitFloor + Math.log2(Math.max(w, 360) / 360);
-      while (state.zoom > compFloor) {
-        var cc = projectPx(state.lat, state.lng, state.zoom);
-        var fits = pts.every(function (pt) {
-          var pp = projectPx(pt.c.lat, pt.c.lng, state.zoom);
-          return Math.abs(pp.x - cc.x) <= w / 2 - 18 && Math.abs(pp.y - cc.y) <= h / 2 - 18;
-        });
-        if (fits) break;
-        state.zoom--;
-      }
-      state.fitted = true;
+      state.lastW = cw; state.lastH = ch;
     }
     var zoom = state.zoom;
     var center = projectPx(state.lat, state.lng, zoom);
@@ -966,6 +937,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
   function zoomAt(px, py, newZoom) {
     newZoom = Math.max(9, Math.min(17, newZoom));
     if (Math.abs(newZoom - state.zoom) < 0.001) return;
+    state.userMoved = true; // 手动缩放后 resize 不再重算初始视角
     var anchor = unproject(px, py);
     state.zoom = newZoom;
     var w2 = mapEl.clientWidth || 360, h2 = mapEl.clientHeight || 380;
@@ -979,6 +951,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
     draw();
   }
   function panBy(dx, dy) {
+    state.userMoved = true; // 手动拖动后 resize 不再重算初始视角
     var c = unproject((mapEl.clientWidth || 360) / 2 - dx, (mapEl.clientHeight || 380) / 2 - dy);
     state.lat = c.lat; state.lng = c.lng;
     label.style.display = 'none';
