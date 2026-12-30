@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f8f4f0">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <title>SEOUL, softly — 我的首尔手帐</title>
 <style>
 :root{--paper:#faf7f2;--ink:#433b37;--rose:#c98f91;--sage:#9ba58d;--line:#e7ddd6;--muted:#92877f}
@@ -69,20 +68,11 @@ a{color:inherit}
 .mapLandmarkInfo b{font-size:15px;font-weight:500;display:block}
 .mapLandmarkInfo small{font-size:13px;color:var(--muted)}
 .mapLandmarkBtns{display:flex;gap:6px;flex-shrink:0}
-.routeMap{position:relative;height:380px;z-index:0;font-family:inherit}
-.routeMap.leaflet-container{font:inherit;background:#eef0ea}
-.routeMap .leaflet-control-attribution{font-size:9px;background:rgba(255,253,250,.75);color:#a69a90;padding:1px 5px}
-.routeMap .leaflet-control-attribution a{color:#a69a90}
-.mapNumPin{background:transparent;border:0}
-.mapNumPin i{display:grid;place-items:center;width:28px;height:28px;border-radius:50% 50% 50% 4px;rotate:-45deg;background:#c98f91;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px #5b403055;font:600 13px/1 sans-serif;font-style:normal}
-.mapNumPin i b{rotate:45deg;font-weight:600}
-.routeMap .leaflet-popup-content{font-size:14px;line-height:1.5;margin:10px 14px}
-.routeMapOld{position:relative;height:380px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#f3efe4,#e9efe2 55%,#e7eef0);border:1px solid var(--line);margin-bottom:12px}
-.routeMapOld svg{position:absolute;inset:0;width:100%;height:100%}
-.mapPin{position:absolute;transform:translate(-50%,-100%);width:28px;height:28px;border-radius:50% 50% 50% 4px;rotate:-45deg;background:#c98f91;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px #5b403033;cursor:pointer;font-size:13px;padding:0;z-index:2}
-.mapPin span{display:block;rotate:45deg}
-.mapPin.active{background:#7d9b76}
-.mapPinLabel{position:absolute;transform:translate(-50%,6px);background:#fffdfae8;border:1px solid var(--line);border-radius:12px;padding:2px 8px;font-size:12px;white-space:nowrap;z-index:3;pointer-events:none}
+.routeMap{position:relative;height:380px;border-radius:12px;overflow:hidden;background:#eef0ea;border:1px solid var(--line);margin-bottom:12px}
+.routeMap canvas{display:block;width:100%;height:100%}
+.mapAttrib{position:absolute;right:0;bottom:0;font-size:9px;background:rgba(255,253,250,.75);color:#a69a90;padding:1px 5px;z-index:3}
+.mapAttrib a{color:#a69a90;text-decoration:none}
+.mapPinLabel{position:absolute;transform:translate(-50%,-130%);background:#fffdfaf2;border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap;z-index:4;pointer-events:none;box-shadow:0 2px 8px #5b403022}
 .routeBtn{display:block;text-align:center;background:#03c75a;color:#fff;text-decoration:none;border-radius:24px;padding:13px;font-size:16px;margin:12px 0 4px}
 .routeWebBtn{display:block;text-align:center;color:#7a8a76;text-decoration:none;font-size:13px;padding:6px;margin:0 0 4px}
 .mapTip{font-size:13px;color:var(--muted);background:#f3ece6;padding:10px 13px;border-radius:5px;margin-bottom:16px;line-height:1.6}
@@ -130,7 +120,7 @@ footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 1
 
   <section id="map" hidden>
     <div class="intro"><h2>route by day</h2><span>NAVER MAP</span></div>
-    <div class="mapTip">点日期看那天全部地点和大致路线走向，地图可缩放拖动、点标记看地点名；下方按钮在 Naver Map 打开当天地铁路线。</div><div class="dayTabs" id="mapDayTabs"></div>
+    <div class="mapTip">点日期看那天全部地点和大致路线走向，点标记看地点名；下方按钮在 Naver Map 打开当天地铁路线。</div><div class="dayTabs" id="mapDayTabs"></div>
     <div id="mapSummary"></div>
   </section>
 
@@ -152,7 +142,6 @@ footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 1
 </main>
 <button type="button" class="cat" onclick="this.textContent=this.textContent==='🐈'?'🦌':'🐈'">🐈</button>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 var STORAGE_KEY = 'seoulSoftlyPlanV10';
 var PREV_STORAGE_KEY = 'seoulSoftlyPlanV9';
@@ -622,13 +611,11 @@ function naverWebRouteUrl(places) {
 }
 
 
-var routeLeafletMap = null;
-function destroyRouteMap() {
-  if (routeLeafletMap) { try { routeLeafletMap.remove(); } catch (e) {} routeLeafletMap = null; }
-}
-// 四天写死中心+缩放，不依赖 fitBounds（容器隐藏/尺寸未定时它会算错：
-// 1.29 钻太深出灰图、其余天缩太小标记挤一簇）。ptsCount 是默认行程当天有坐标的地点数，
-// 地点数变了（新增/删除）就改按当天全部坐标算中心和缩放。
+// Canvas 地图：不用地图库（隐藏容器初始化反复坏：瓦片不铺满、视野偏）。
+// 自己按 Web Mercator 投影算瓦片网格，加载 OSM-DE 瓦片逐块 drawImage 铺满 canvas，
+// 再画编号标记+虚线连线。切天/新增地点都只是重画，不依赖容器初始化时机。
+var routeMapToken = 0;
+function destroyRouteMap() { routeMapToken++; }
 var DAY_MAP_VIEW = [
   { lat: 37.5640, lng: 126.9810, zoom: 15, ptsCount: 4 }, // 1.29 明洞一带
   { lat: 37.5430, lng: 126.9930, zoom: 12, ptsCount: 4 }, // 1.30 梨大→狎鸥亭→梨泰院
@@ -651,123 +638,153 @@ function mapViewForDay(dayIdx, pts) {
     zoom: zoom
   };
 }
-// 真实地图底图：街道瓦片 + 编号标记 + 连线看大致走向，可缩放拖动
+// 经纬度 -> 世界像素坐标（Web Mercator，瓦片 256px）
+function projectPx(lat, lng, zoom) {
+  var size = 256 * Math.pow(2, zoom);
+  var sin = Math.sin(Math.max(-85.05112878, Math.min(85.05112878, lat)) * Math.PI / 180);
+  return {
+    x: (lng + 180) / 360 * size,
+    y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size
+  };
+}
+var tileCache = {};
+function tileImage(z, x, y, onReady) {
+  var n = Math.pow(2, z);
+  x = ((x % n) + n) % n;
+  if (y < 0 || y >= n) return null;
+  var key = z + '/' + x + '/' + y;
+  var hit = tileCache[key];
+  if (hit) return hit.done ? hit.img : null;
+  var img = new Image();
+  var entry = { img: img, done: false };
+  tileCache[key] = entry;
+  img.onload = function () { entry.done = true; onReady(); };
+  img.onerror = function () { entry.done = false; entry.failed = true; };
+  img.src = 'https://' + 'abc'[(x + y) % 3] + '.tile.openstreetmap.de/' + z + '/' + x + '/' + y + '.png';
+  return null;
+}
 function initRouteMap(mapEl, pts, dayIdx) {
-  if (!pts.length || !window.L) return false;
-  try {
-    var view = mapViewForDay(dayIdx, pts);
-    // 中心+缩放在建图时就写死，容器还没量出尺寸也不会按错误缩放去拉瓦片
-    var map = L.map(mapEl, {
-      center: [view.lat, view.lng], zoom: view.zoom,
-      scrollWheelZoom: true, attributionControl: true, maxZoom: 16, minZoom: 9
-    });
-    routeLeafletMap = map;
-    map.attributionControl.setPrefix(false);
-    // 免 key 瓦片：OSM-DE 为主（实测首尔 z13–16 都有街道数据）；
-    // Esri 首尔 z14 起只返回 "Map data not yet available" 灰图，故只作后备且 maxNativeZoom 13 放大显示
-    var tiles = L.tileLayer('https://{s}.tile.openstreetmap.de/{z}/{x}/{y}.png', {
-      subdomains: 'abc', maxZoom: 16, maxNativeZoom: 16,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    });
-    var tileErrors = 0, swapped = false;
-    tiles.on('tileerror', function () {
-      if (!swapped && ++tileErrors >= 4) {
-        swapped = true;
-        map.removeLayer(tiles);
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 16, maxNativeZoom: 13,
-          attribution: 'Tiles &copy; Esri'
-        }).addTo(map);
+  if (!pts.length) return false;
+  var token = ++routeMapToken;
+  var view = mapViewForDay(dayIdx, pts);
+  mapEl.innerHTML = '';
+  var canvas = document.createElement('canvas');
+  mapEl.appendChild(canvas);
+  var attrib = document.createElement('div');
+  attrib.className = 'mapAttrib';
+  attrib.innerHTML = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+  mapEl.appendChild(attrib);
+  var label = document.createElement('div');
+  label.className = 'mapPinLabel'; label.style.display = 'none';
+  mapEl.appendChild(label);
+  var active = -1, markerPx = [];
+
+  function draw() {
+    if (token !== routeMapToken || !canvas.isConnected) return;
+    var w = mapEl.clientWidth || 360;
+    var h = mapEl.clientHeight || 380;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#eef0ea';
+    ctx.fillRect(0, 0, w, h);
+    // 手机窄屏时（如 2.1 圣水到机场跨度大）自动降一级缩放，保证标记都在画布内
+    var zoom = view.zoom;
+    while (zoom > 9) {
+      var cc = projectPx(view.lat, view.lng, zoom);
+      var fits = pts.every(function (pt) {
+        var pp = projectPx(pt.c.lat, pt.c.lng, zoom);
+        return Math.abs(pp.x - cc.x) <= w / 2 - 18 && Math.abs(pp.y - cc.y) <= h / 2 - 18;
+      });
+      if (fits) break;
+      zoom--;
+    }
+    var center = projectPx(view.lat, view.lng, zoom);
+    var originX = center.x - w / 2, originY = center.y - h / 2;
+    // 瓦片网格铺满
+    var tx0 = Math.floor(originX / 256), tx1 = Math.floor((originX + w - 1) / 256);
+    var ty0 = Math.floor(originY / 256), ty1 = Math.floor((originY + h - 1) / 256);
+    for (var tx = tx0; tx <= tx1; tx++) {
+      for (var ty = ty0; ty <= ty1; ty++) {
+        var img = tileImage(zoom, tx, ty, draw);
+        if (img) ctx.drawImage(img, Math.round(tx * 256 - originX), Math.round(ty * 256 - originY), 256, 256);
       }
-    });
-    tiles.addTo(map);
-    // 同坐标地点错开一点，免得标记叠死
-    var seen = {}, latlngs = [];
-    pts.forEach(function (pt) {
+    }
+    // 标记像素位置（同坐标错开一点，免得叠死）
+    var seen = {};
+    markerPx = pts.map(function (pt) {
       var key = pt.c.lat + ',' + pt.c.lng;
       var dup = seen[key] || 0; seen[key] = dup + 1;
-      var ll = [pt.c.lat + dup * 0.0007, pt.c.lng + dup * 0.0007];
-      latlngs.push(ll);
-      var icon = L.divIcon({
-        className: 'mapNumPin', iconSize: [28, 28], iconAnchor: [14, 26], popupAnchor: [0, -24],
-        html: '<i><b>' + pt.n + '</b></i>'
-      });
-      var label = pt.n + '. ' + pt.pl.name + (pt.pl.time ? '<br>' + pt.pl.time : '') + (pt.pl.note ? '<br>' + pt.pl.note : '');
-      L.marker(ll, { icon: icon, title: pt.pl.name }).addTo(map).bindPopup(label);
+      var p = projectPx(pt.c.lat, pt.c.lng, zoom);
+      return { x: p.x - originX + dup * 18, y: p.y - originY + dup * 10, pt: pt };
     });
-    if (latlngs.length > 1) {
-      L.polyline(latlngs, { color: '#ffffff', weight: 7, opacity: 0.85 }).addTo(map);
-      L.polyline(latlngs, { color: '#c98f91', weight: 3.5, opacity: 0.95, dashArray: '7 6' }).addTo(map);
+    // 虚线连线（白描边 + 粉虚线）
+    if (markerPx.length > 1) {
+      [[7, 'rgba(255,255,255,.85)', []], [3.5, '#c98f91', [7, 6]]].forEach(function (style) {
+        ctx.beginPath();
+        ctx.lineWidth = style[0]; ctx.strokeStyle = style[1]; ctx.setLineDash(style[2]);
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        markerPx.forEach(function (m, i) { if (i === 0) ctx.moveTo(m.x, m.y); else ctx.lineTo(m.x, m.y); });
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
     }
-    // 只 invalidateSize + setView 到写死的中心缩放，绝不 fitBounds 自动算
-    function applyView() {
-      if (routeLeafletMap !== map) return;
-      try {
-        map.invalidateSize();
-        map.setView([view.lat, view.lng], view.zoom, { animate: false });
-      } catch (e) {}
+    // 编号粉色标记（水滴形）
+    markerPx.forEach(function (m, i) {
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.shadowColor = 'rgba(91,64,48,.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.bezierCurveTo(-13, -8, -14, -22, 0, -24);
+      ctx.bezierCurveTo(14, -22, 13, -8, 0, 4);
+      ctx.closePath();
+      ctx.fillStyle = (i === active) ? '#7d9b76' : '#c98f91';
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '600 13px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(m.pt.n), 0, -14);
+      ctx.restore();
+    });
+  }
+  canvas.addEventListener('click', function (ev) {
+    var rect = canvas.getBoundingClientRect();
+    var cx = ev.clientX - rect.left, cy = ev.clientY - rect.top;
+    var best = -1, bestD = 30;
+    markerPx.forEach(function (m, i) {
+      var d = Math.hypot(m.x - cx, m.y - (cy + 12));
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    if (best >= 0) {
+      active = best;
+      var m = markerPx[best];
+      label.textContent = m.pt.n + '. ' + m.pt.pl.name + (m.pt.pl.time ? ' · ' + m.pt.pl.time : '');
+      label.style.left = Math.max(50, Math.min((mapEl.clientWidth || 360) - 50, m.x)) + 'px';
+      label.style.top = m.y + 'px';
+      label.style.display = 'block';
+    } else {
+      active = -1; label.style.display = 'none';
     }
-    applyView();
-    setTimeout(applyView, 60);
-    setTimeout(applyView, 300);
-    // 地图板块滚入视口时容器尺寸才真正稳定，再校正一次（只校正一次，不打扰她手动缩放）
-    if (window.IntersectionObserver) {
-      var io = new IntersectionObserver(function (entries) {
-        if (entries[0] && entries[0].isIntersecting) { applyView(); io.disconnect(); }
-      }, { threshold: 0.1 });
-      io.observe(mapEl);
-    }
-    return true;
-  } catch (e) {
-    destroyRouteMap();
-    return false;
-  }
-}
-// 地图库加载失败时的示意兜底（下方地点列表照常保留）
-function drawFallbackMap(mapEl, pts) {
-  mapEl.className = 'routeMap routeMapOld';
-  if (!pts.length) {
-    mapEl.innerHTML = '<p style="padding:20px;color:#92877f;font-size:14px">这一天还没有能定位的地点</p>';
-    return;
-  }
-  var lats = pts.map(function (p) { return p.c.lat; }), lngs = pts.map(function (p) { return p.c.lng; });
-  var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
-  var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
-  var padLat = Math.max((maxLat - minLat) * 0.18, 0.004), padLng = Math.max((maxLng - minLng) * 0.18, 0.005);
-  minLat -= padLat; maxLat += padLat; minLng -= padLng; maxLng += padLng;
-  function X(lng) { return ((lng - minLng) / (maxLng - minLng) * 100); }
-  function Y(lat) { return (100 - (lat - minLat) / (maxLat - minLat) * 100); }
-  var svg = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'
-    + '<g stroke="#ffffff" stroke-width="0.7" opacity="0.7">'
-    + [20,40,60,80].map(function (v) { return '<line x1="' + v + '" y1="0" x2="' + v + '" y2="100"/><line x1="0" y1="' + v + '" x2="100" y2="' + v + '"/>'; }).join('')
-    + '</g>';
-  if (pts.length > 1) {
-    svg += '<polyline fill="none" stroke="#c98f91" stroke-width="1.6" stroke-dasharray="3 2" points="'
-      + pts.map(function (p) { return X(p.c.lng).toFixed(2) + ',' + Y(p.c.lat).toFixed(2); }).join(' ') + '"/>';
-  }
-  svg += '</svg>';
-  mapEl.innerHTML = svg;
-  var seen = {};
-  pts.forEach(function (pt) {
-    var key = pt.c.lat + ',' + pt.c.lng;
-    var dup = seen[key] || 0; seen[key] = dup + 1;
-    var pin = document.createElement('button');
-    pin.type = 'button'; pin.className = 'mapPin';
-    pin.style.left = 'calc(' + X(pt.c.lng) + '% + ' + (dup * 16) + 'px)';
-    pin.style.top = Y(pt.c.lat) + '%';
-    pin.innerHTML = '<span>' + pt.n + '</span>';
-    pin.title = pt.pl.name;
-    pin.onclick = function () {
-      mapEl.querySelectorAll('.mapPin').forEach(function (el) { el.classList.remove('active'); });
-      pin.classList.add('active');
-      var old = mapEl.querySelector('.mapPinLabel'); if (old) old.remove();
-      var label = document.createElement('div');
-      label.className = 'mapPinLabel'; label.textContent = pt.n + '. ' + pt.pl.name;
-      label.style.left = pin.style.left; label.style.top = pin.style.top;
-      mapEl.appendChild(label);
-    };
-    mapEl.appendChild(pin);
+    draw();
   });
+  draw();
+  // 容器尺寸稳定后再画一次（切 tab 后宽度才准），只重画不改视野
+  setTimeout(draw, 60);
+  setTimeout(draw, 300);
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0] && entries[0].isIntersecting) { draw(); io.disconnect(); }
+    }, { threshold: 0.1 });
+    io.observe(mapEl);
+  }
+  return true;
 }
 
 var mapDayIdx = 0;
@@ -801,7 +818,7 @@ function renderMapSummary() {
   var sm = document.createElement('small'); sm.textContent = day.date;
   head.appendChild(h3); head.appendChild(sm); card.appendChild(head);
 
-  // 内嵌真实地图：当天全部标记+连线（initRouteMap 在卡片进 DOM 后调用）
+  // Canvas 地图：当天全部标记+连线（initRouteMap 在卡片进 DOM 后调用）
   var mapEl = document.createElement('div');
   mapEl.className = 'routeMap';
   var pts = [];
@@ -856,7 +873,7 @@ function renderMapSummary() {
   webRoute.textContent = '没装 App？打开 Naver 网页版（选 대중교통 地铁）';
   card.appendChild(webRoute);
   wrap.appendChild(card);
-  if (pts.length && !initRouteMap(mapEl, pts, mapDayIdx)) drawFallbackMap(mapEl, pts);
+  if (pts.length) initRouteMap(mapEl, pts, mapDayIdx);
 }
 
 function showTab(id, b) {
