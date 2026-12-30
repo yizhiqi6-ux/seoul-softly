@@ -858,8 +858,11 @@ function initRouteMap(mapEl, pts, dayIdx) {
       state.lastW = w;
     }
     if (!state.fitted && w >= 200 && h >= 200) {
-      // 首次适配只在容器尺寸可信时做，且不低于 fitFloor，避免标记挤成一簇
-      while (state.zoom > fitFloor) {
+      // 首次适配只在容器尺寸可信时做，且不低于 fitFloor，避免标记挤成一簇。
+      // fitFloor 必须和初始 zoom 一样加宽度补偿，否则宽屏切天时 zoom 会被降回写死值；
+      // 2.1 的下限 9 同样加补偿。
+      var compFloor = fitFloor + Math.log2(Math.max(w, 360) / 360);
+      while (state.zoom > compFloor) {
         var cc = projectPx(state.lat, state.lng, state.zoom);
         var fits = pts.every(function (pt) {
           var pp = projectPx(pt.c.lat, pt.c.lng, state.zoom);
