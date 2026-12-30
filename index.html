@@ -676,7 +676,8 @@ function tileImage(z, x, y, onReady) {
   tileCache[key] = entry;
   img.onload = function () { entry.done = true; onReady(); };
   img.onerror = function () { entry.done = false; entry.failed = true; };
-  img.src = 'https://' + 'abc'[(x + y) % 3] + '.tile.openstreetmap.de/' + z + '/' + x + '/' + y + '.png';
+  // CARTO light 浅白灰底图（高德风），无 OSM-DE 的粉红主干道；高清屏已由 tileZoom+1 实现 @2x 效果
+  img.src = 'https://basemaps.cartocdn.com/light_all/' + z + '/' + x + '/' + y + '.png';
   return null;
 }
 // 按地点类型配图标（像地图 App 的圆形图标徽章）
@@ -784,7 +785,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
   mapEl.appendChild(canvas);
   var attrib = document.createElement('div');
   attrib.className = 'mapAttrib';
-  attrib.innerHTML = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+  attrib.innerHTML = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
   mapEl.appendChild(attrib);
   var label = document.createElement('div');
   label.className = 'mapPinLabel'; label.style.display = 'none';
