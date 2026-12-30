@@ -617,7 +617,7 @@ function naverWebRouteUrl(places) {
 
 // Canvas 地图：不用地图库（隐藏容器初始化反复坏：瓦片不铺满、视野偏）。
 // 自己按 Web Mercator 投影算瓦片网格，加载 OSM 标准瓦片逐块 drawImage 铺满 canvas，
-// 再画编号标记+虚线连线。切天/新增地点都只是重画，不依赖容器初始化时机。
+// 再画编号标记（不画路线连线）。切天/新增地点都只是重画，不依赖容器初始化时机。
 var routeMapToken = 0;
 var routeMapCleanup = null;
 function destroyRouteMap() {
@@ -879,17 +879,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
       var p = projectPx(pt.c.lat, pt.c.lng, zoom);
       return { x: p.x - originX + dup * 18, y: p.y - originY + dup * 10, pt: pt };
     });
-    // 路线连线（白描边 + 蓝色实线，高德地图风）
-    if (markerPx.length > 1) {
-      [[8, 'rgba(255,255,255,.92)', []], [4.5, '#2f7bff', []]].forEach(function (style) {
-        ctx.beginPath();
-        ctx.lineWidth = style[0]; ctx.strokeStyle = style[1]; ctx.setLineDash(style[2]);
-        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        markerPx.forEach(function (m, i) { if (i === 0) ctx.moveTo(m.x, m.y); else ctx.lineTo(m.x, m.y); });
-        ctx.stroke();
-      });
-      ctx.setLineDash([]);
-    }
+    // 不画路线连线：照 GPT 截图，只有浅色底图 + 黑白圆形图标标记
     // 圆形图标徽章标记（白底圆圈+类型图标，选中变深底，编号小角标）
     markerPx.forEach(function (m, i) {
       var isActive = (i === active);
@@ -1051,7 +1041,7 @@ function renderMapSummary() {
   var sm = document.createElement('small'); sm.textContent = day.date;
   head.appendChild(h3); head.appendChild(sm); card.appendChild(head);
 
-  // Canvas 地图：当天全部标记+连线（initRouteMap 在卡片进 DOM 后调用）
+  // Canvas 地图：当天全部标记（initRouteMap 在卡片进 DOM 后调用）
   var mapEl = document.createElement('div');
   mapEl.className = 'routeMap';
   var pts = [{ pl: { name: HOTEL.name, time: '出发', query: HOTEL.query },
