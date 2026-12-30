@@ -71,7 +71,7 @@ a{color:inherit}
 .routeMap{position:relative;height:380px;border-radius:12px;overflow:hidden;background:#eef0ea;border:1px solid var(--line);margin-bottom:12px}
 .routeMap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}.routeMap canvas:active{cursor:grabbing}
 .mapExpandBtn{position:absolute;right:10px;top:10px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,253,250,.94);color:#6d5350;font-size:19px;cursor:pointer;box-shadow:0 2px 10px #5b403026;display:grid;place-items:center}
-.routeMap.expanded{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:80;border-radius:0;margin:0;border:0}
+.routeMap.expanded{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100dvh!important;z-index:999;border-radius:0;margin:0;border:0}
 .mapAttrib{position:absolute;right:0;bottom:0;font-size:9px;background:rgba(255,253,250,.75);color:#a69a90;padding:1px 5px;z-index:3}
 .mapAttrib a{color:#a69a90;text-decoration:none}
 .mapPinLabel{position:absolute;transform:translate(-50%,-130%);background:#fffdfaf2;border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap;z-index:4;pointer-events:none;box-shadow:0 2px 8px #5b403022}
@@ -617,7 +617,11 @@ function naverWebRouteUrl(places) {
 // 自己按 Web Mercator 投影算瓦片网格，加载 OSM-DE 瓦片逐块 drawImage 铺满 canvas，
 // 再画编号标记+虚线连线。切天/新增地点都只是重画，不依赖容器初始化时机。
 var routeMapToken = 0;
-function destroyRouteMap() { routeMapToken++; }
+var routeMapCleanup = null;
+function destroyRouteMap() {
+  routeMapToken++;
+  if (routeMapCleanup) { var fn = routeMapCleanup; routeMapCleanup = null; fn(); }
+}
 var DAY_MAP_VIEW = [
   { lat: 37.5640, lng: 126.9810, zoom: 15, ptsCount: 4 }, // 1.29 明洞一带
   { lat: 37.5430, lng: 126.9930, zoom: 12, ptsCount: 4 }, // 1.30 梨大→狎鸥亭→梨泰院
@@ -626,7 +630,29 @@ var DAY_MAP_VIEW = [
 ];
 function mapViewForDay(dayIdx, pts) {
   var fixed = DAY_MAP_VIEW[dayIdx];
-  if (fixed && pts.length === fixed.ptsCount) return fixed;
+  if (fixed) {
+    // 默认四天无条件用写死中心+缩放，不管本地地点数（用户改过数据也不能让缩放变小）。
+    // 仅当有地点坐标落在写死视图外（新增地点），才微调中心把它们框进来，缩放不变。
+    var view = { lat: fixed.lat, lng: fixed.lng, zoom: fixed.zoom, fixed: true };
+    if (!pts.length) return view;
+    var c = projectPx(view.lat, view.lng, view.zoom);
+    var halfW = 360 / 2 - 18, halfH = 380 / 2 - 18; // 按手机地图框名义尺寸判断
+    var minX = c.x, maxX = c.x, minY = c.y, maxY = c.y, outside = false;
+    pts.forEach(function (p) {
+      var pp = projectPx(p.c.lat, p.c.lng, view.zoom);
+      if (Math.abs(pp.x - c.x) > halfW || Math.abs(pp.y - c.y) > halfH) outside = true;
+      minX = Math.min(minX, pp.x); maxX = Math.max(maxX, pp.x);
+      minY = Math.min(minY, pp.y); maxY = Math.max(maxY, pp.y);
+    });
+    if (!outside) return view;
+    // 中心移到「写死中心 + 全部地点」包围盒中点，只挪中心不改缩放
+    var size = 256 * Math.pow(2, view.zoom);
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    view.lng = cx / size * 360 - 180;
+    var n = Math.PI - 2 * Math.PI * cy / size;
+    view.lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return view;
+  }
   var lats = pts.map(function (p) { return p.c.lat; });
   var lngs = pts.map(function (p) { return p.c.lng; });
   var latSpan = Math.max.apply(null, lats) - Math.min.apply(null, lats);
@@ -772,22 +798,38 @@ function initRouteMap(mapEl, pts, dayIdx) {
   label.className = 'mapPinLabel'; label.style.display = 'none';
   mapEl.appendChild(label);
   var active = -1, markerPx = [];
-  var isFixedView = DAY_MAP_VIEW[dayIdx] === view;
-  // 默认四天用写死缩放；只有 2.1 在窄屏可降到 z9。自定义地点最多降 1 级。
+  var isFixedView = !!view.fixed;
+  // 默认四天用写死缩放且不许自动缩小；只有 2.1（含机场）在窄屏可降到 z9。
   var fitFloor = isFixedView ? (dayIdx === 3 ? 9 : view.zoom) : Math.max(9, view.zoom - 1);
   var state = { lat: view.lat, lng: view.lng, zoom: view.zoom, fitted: false };
   var expandBtn = document.createElement('button');
   expandBtn.type = 'button'; expandBtn.className = 'mapExpandBtn';
   expandBtn.textContent = '⛶'; expandBtn.title = '放大地图'; expandBtn.setAttribute('aria-label','放大地图');
   mapEl.appendChild(expandBtn);
-  expandBtn.addEventListener('click', function () {
-    var on = mapEl.classList.toggle('expanded');
+  // 全屏时把 mapEl 移到 body 下，避开祖先 transform/filter 让 fixed 失效的问题；关闭移回原位
+  var placeholder = null;
+  function setExpanded(on) {
+    if (on && !placeholder) {
+      placeholder = document.createComment('routeMap-home');
+      mapEl.parentNode.insertBefore(placeholder, mapEl);
+      document.body.appendChild(mapEl);
+    } else if (!on && placeholder) {
+      placeholder.parentNode.insertBefore(mapEl, placeholder);
+      placeholder.remove();
+      placeholder = null;
+    }
+    mapEl.classList.toggle('expanded', on);
     expandBtn.textContent = on ? '✕' : '⛶';
     document.body.style.overflow = on ? 'hidden' : '';
-    // 等全屏/恢复布局完成后再按新尺寸重设 canvas 并重画，避免右侧空白
+    // 等全屏/恢复布局完成后再按新尺寸重设 canvas 并重画，确保铺满无空白
     requestAnimationFrame(function () { requestAnimationFrame(draw); });
     setTimeout(draw, 60); setTimeout(draw, 300);
+  }
+  expandBtn.addEventListener('click', function () {
+    setExpanded(!mapEl.classList.contains('expanded'));
   });
+  // 切天重渲染时若正全屏，先把 mapEl 移回原位再销毁，避免孤儿节点留在 body
+  routeMapCleanup = function () { if (placeholder) setExpanded(false); };
 
   function draw() {
     if (token !== routeMapToken || !canvas.isConnected) return;
