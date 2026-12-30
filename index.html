@@ -616,7 +616,7 @@ function naverWebRouteUrl(places) {
 
 
 // Canvas 地图：不用地图库（隐藏容器初始化反复坏：瓦片不铺满、视野偏）。
-// 自己按 Web Mercator 投影算瓦片网格，加载 OSM-DE 瓦片逐块 drawImage 铺满 canvas，
+// 自己按 Web Mercator 投影算瓦片网格，加载 OSM 标准瓦片逐块 drawImage 铺满 canvas，
 // 再画编号标记+虚线连线。切天/新增地点都只是重画，不依赖容器初始化时机。
 var routeMapToken = 0;
 var routeMapCleanup = null;
@@ -676,8 +676,8 @@ function tileImage(z, x, y, onReady) {
   tileCache[key] = entry;
   img.onload = function () { entry.done = true; onReady(); };
   img.onerror = function () { entry.done = false; entry.failed = true; };
-  // CARTO light 浅白灰底图（高德风），无 OSM-DE 的粉红主干道；高清屏已由 tileZoom+1 实现 @2x 效果
-  img.src = 'https://basemaps.cartocdn.com/light_all/' + z + '/' + x + '/' + y + '.png';
+  // OSM 标准瓦片（CARTO 要 API key 全是水印不能用）；画时去饱和提亮，粉色道路变浅灰
+  img.src = 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
   return null;
 }
 // 按地点类型配图标（像地图 App 的圆形图标徽章）
@@ -785,7 +785,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
   mapEl.appendChild(canvas);
   var attrib = document.createElement('div');
   attrib.className = 'mapAttrib';
-  attrib.innerHTML = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
+  attrib.innerHTML = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
   mapEl.appendChild(attrib);
   var label = document.createElement('div');
   label.className = 'mapPinLabel'; label.style.display = 'none';
@@ -862,12 +862,15 @@ function initRouteMap(mapEl, pts, dayIdx) {
     var tilePx = 256 * tileScale;
     var tx0 = Math.floor(rOriginX / 256), tx1 = Math.floor((rOriginX + w / tileScale - 1) / 256);
     var ty0 = Math.floor(rOriginY / 256), ty1 = Math.floor((rOriginY + h / tileScale - 1) / 256);
+    // 底图去饱和提亮：OSM 粉色主干道变浅灰，接近高德浅色底图；标记/蓝线不受影响
+    ctx.filter = 'saturate(0.25) brightness(1.06) contrast(0.95)';
     for (var tx = tx0; tx <= tx1; tx++) {
       for (var ty = ty0; ty <= ty1; ty++) {
         var img = tileImage(tileZoom, tx, ty, draw);
         if (img) ctx.drawImage(img, (tx * 256 - rOriginX) * tileScale, (ty * 256 - rOriginY) * tileScale, tilePx + 0.5, tilePx + 0.5);
       }
     }
+    ctx.filter = 'none';
     // 标记像素位置（同坐标错开一点，免得叠死）
     var seen = {};
     markerPx = pts.map(function (pt) {
