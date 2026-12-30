@@ -69,7 +69,7 @@ a{color:inherit}
 .mapLandmarkInfo small{font-size:13px;color:var(--muted)}
 .mapLandmarkBtns{display:flex;gap:6px;flex-shrink:0}
 .routeMap{position:relative;height:380px;border-radius:12px;overflow:hidden;background:#eef0ea;border:1px solid var(--line);margin-bottom:12px}
-.routeMap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}.routeMap canvas:active{cursor:grabbing}
+.routeMap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.routeMap canvas:active{cursor:grabbing}
 .mapExpandBtn{position:absolute;right:10px;top:10px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,253,250,.94);color:#6d5350;font-size:19px;cursor:pointer;box-shadow:0 2px 10px #5b403026;display:grid;place-items:center}
 .routeMap.expanded{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100dvh!important;z-index:999;border-radius:0;margin:0;border:0}
 .mapAttrib{position:absolute;right:0;bottom:0;font-size:9px;background:rgba(255,253,250,.75);color:#a69a90;padding:1px 5px;z-index:3}
@@ -778,8 +778,6 @@ function initRouteMap(mapEl, pts, dayIdx) {
   var attrib = document.createElement('div');
   attrib.className = 'mapAttrib';
   attrib.innerHTML = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
-  var debugBadge = document.createElement('span'); // 临时调试角标，排查完删除
-  attrib.appendChild(debugBadge);
   mapEl.appendChild(attrib);
   var label = document.createElement('div');
   label.className = 'mapPinLabel'; label.style.display = 'none';
@@ -847,7 +845,6 @@ function initRouteMap(mapEl, pts, dayIdx) {
       state.lastW = cw; state.lastH = ch;
     }
     var zoom = state.zoom;
-    debugBadge.textContent = ' z' + zoom.toFixed(2) + ' ' + w + 'x' + h + ' pts' + pts.length;
     var center = projectPx(state.lat, state.lng, zoom);
     var originX = center.x - w / 2, originY = center.y - h / 2;
     // 高清屏用高一级瓦片缩小绘制（@2x 效果），更清晰
@@ -988,6 +985,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('wheel', function (ev) {
+    if (!ev.ctrlKey && !ev.metaKey) return; // 普通滚轮滚动页面，不缩放地图
     ev.preventDefault();
     var rect = canvas.getBoundingClientRect();
     zoomAt(ev.clientX - rect.left, ev.clientY - rect.top, state.zoom + (ev.deltaY < 0 ? 0.6 : -0.6));
