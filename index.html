@@ -74,6 +74,7 @@ a{color:inherit}
 .mapPin.active{background:#7d9b76}
 .mapPinLabel{position:absolute;transform:translate(-50%,6px);background:#fffdfae8;border:1px solid var(--line);border-radius:12px;padding:2px 8px;font-size:12px;white-space:nowrap;z-index:3;pointer-events:none}
 .routeBtn{display:block;text-align:center;background:#03c75a;color:#fff;text-decoration:none;border-radius:24px;padding:13px;font-size:16px;margin:12px 0 4px}
+.routeWebBtn{display:block;text-align:center;color:#7a8a76;text-decoration:none;font-size:13px;padding:6px;margin:0 0 4px}
 .mapTip{font-size:13px;color:var(--muted);background:#f3ece6;padding:10px 13px;border-radius:5px;margin-bottom:16px;line-height:1.6}
 .memo{background:#f0e8e3;border:1px solid #e6d9d1;padding:15px;margin-top:22px}
 .memo h3{font:italic 20px Georgia;margin:0 0 10px}
@@ -574,17 +575,38 @@ function geocodePlace(name) {
     .catch(function () { return null; });
   return geoCache[q];
 }
-function naverRouteUrl(places) {
+function routePoints(places) {
   var pts = [];
   places.forEach(function (pl) {
     var c = coordsFor(pl);
     if (c) pts.push({ c: c, name: pl.query || pl.name });
   });
+  return pts;
+}
+// 网页版 directions 没有公开的多途经步行 URL 格式（拼的链接会落到 대중교통 且丢经由地），
+// 改用官方 App URL Scheme：nmap://route/walk，支持 slat/slng/sname、v1~v5 经由地、dlat/dlng/dname，
+// appname 必填（移动网页填本站网址）。见 NAVER Cloud 官方 URL Scheme 文档。
+function naverRouteUrl(places) {
+  var pts = routePoints(places);
   if (pts.length === 0) return 'https://map.naver.com/';
   if (pts.length === 1) return naverUrl(pts[0].name);
-  function seg(p) { return p.c.lng + ',' + p.c.lat + ',' + encodeURIComponent(p.name) + ',,PLACE_POI'; }
-  var mid = pts.slice(1, -1).map(seg).join(':');
-  return 'https://map.naver.com/p/directions/' + seg(pts[0]) + '/' + (mid || '-') + '/' + seg(pts[pts.length - 1]) + '/-/walk';
+  var s = pts[0], d = pts[pts.length - 1];
+  var mid = pts.slice(1, -1).slice(0, 5);
+  var q = 'slat=' + s.c.lat + '&slng=' + s.c.lng + '&sname=' + encodeURIComponent(s.name);
+  mid.forEach(function (p, i) {
+    var n = i + 1;
+    q += '&v' + n + 'lat=' + p.c.lat + '&v' + n + 'lng=' + p.c.lng + '&v' + n + 'name=' + encodeURIComponent(p.name);
+  });
+  q += '&dlat=' + d.c.lat + '&dlng=' + d.c.lng + '&dname=' + encodeURIComponent(d.name);
+  q += '&appname=' + encodeURIComponent('https://yizhiqi6-ux.github.io/seoul-softly/');
+  return 'nmap://route/walk?' + q;
+}
+// 网页兜底（没装 App / 电脑打开）：进 Naver 网页 길찾기，手动选 도보
+function naverWebRouteUrl(places) {
+  var pts = routePoints(places);
+  if (pts.length === 0) return 'https://map.naver.com/';
+  if (pts.length === 1) return naverUrl(pts[0].name);
+  return 'https://map.naver.com/p/directions';
 }
 
 var mapDayIdx = 0;
@@ -701,10 +723,15 @@ function renderMapSummary() {
     card.appendChild(empty);
   }
   var route = document.createElement('a');
-  route.className = 'routeBtn'; route.target = '_blank'; route.rel = 'noopener';
+  route.className = 'routeBtn';
   route.href = naverRouteUrl(valid);
-  route.textContent = '在 Naver Map 打开当天路线 ↗';
+  route.textContent = '在 Naver Map 打开当天步行路线 ↗';
   card.appendChild(route);
+  var webRoute = document.createElement('a');
+  webRoute.className = 'routeWebBtn'; webRoute.target = '_blank'; webRoute.rel = 'noopener';
+  webRoute.href = naverWebRouteUrl(valid);
+  webRoute.textContent = '没装 App？打开 Naver 网页版（选 도보 步行）';
+  card.appendChild(webRoute);
   wrap.appendChild(card);
 }
 
