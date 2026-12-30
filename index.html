@@ -68,13 +68,13 @@ a{color:inherit}
 .mapLandmarkInfo b{font-size:15px;font-weight:500;display:block}
 .mapLandmarkInfo small{font-size:13px;color:var(--muted)}
 .mapLandmarkBtns{display:flex;gap:6px;flex-shrink:0}
-.routeMap{position:relative;height:380px;border-radius:12px;overflow:hidden;background:#eef0ea;border:1px solid var(--line);margin-bottom:12px}
+.routeMap{position:relative;height:380px;border-radius:12px;overflow:hidden;background:#f2f3f5;border:1px solid #d9dde3;margin-bottom:12px}
 .routeMap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.routeMap canvas:active{cursor:grabbing}
-.mapExpandBtn{position:absolute;right:10px;top:10px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,253,250,.94);color:#6d5350;font-size:19px;cursor:pointer;box-shadow:0 2px 10px #5b403026;display:grid;place-items:center}
+.mapExpandBtn{position:absolute;right:10px;top:10px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid #d9dde3;background:rgba(255,255,255,.96);color:#222;font-size:19px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.16);display:grid;place-items:center}
 .routeMap.expanded{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100dvh!important;z-index:999;border-radius:0;margin:0;border:0}
-.mapAttrib{position:absolute;right:0;bottom:0;font-size:9px;background:rgba(255,253,250,.75);color:#a69a90;padding:1px 5px;z-index:3}
-.mapAttrib a{color:#a69a90;text-decoration:none}
-.mapPinLabel{position:absolute;transform:translate(-50%,-130%);background:#fffdfaf2;border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap;z-index:4;pointer-events:none;box-shadow:0 2px 8px #5b403022}
+.mapAttrib{position:absolute;right:0;bottom:0;font-size:9px;background:rgba(255,255,255,.8);color:#8a9099;padding:1px 5px;z-index:3}
+.mapAttrib a{color:#8a9099;text-decoration:none}
+.mapPinLabel{position:absolute;transform:translate(-50%,-130%);background:rgba(255,255,255,.97);border:1px solid #d9dde3;color:#222;border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap;z-index:4;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.16)}
 .routeBtn{display:block;text-align:center;background:#03c75a;color:#fff;text-decoration:none;border-radius:24px;padding:13px;font-size:16px;margin:12px 0 4px}
 .routeWebBtn{display:block;text-align:center;color:#7a8a76;text-decoration:none;font-size:13px;padding:6px;margin:0 0 4px}
 .mapTip{font-size:13px;color:var(--muted);background:#f3ece6;padding:10px 13px;border-radius:5px;margin-bottom:16px;line-height:1.6}
@@ -830,7 +830,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
     }
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#eef0ea';
+    ctx.fillStyle = '#f2f3f5';
     ctx.fillRect(0, 0, w, h);
     // 容器尺寸可信时：首次按包围盒算初始视角；之后尺寸变化（全屏展开/恢复、
     // 窗口 resize、隐藏变可见）且用户没手动动过地图时，按新尺寸重算包围盒；
@@ -868,9 +868,9 @@ function initRouteMap(mapEl, pts, dayIdx) {
       var p = projectPx(pt.c.lat, pt.c.lng, zoom);
       return { x: p.x - originX + dup * 18, y: p.y - originY + dup * 10, pt: pt };
     });
-    // 虚线连线（白描边 + 粉虚线）
+    // 路线连线（白描边 + 蓝色实线，高德地图风）
     if (markerPx.length > 1) {
-      [[7, 'rgba(255,255,255,.85)', []], [3.5, '#c98f91', [7, 6]]].forEach(function (style) {
+      [[8, 'rgba(255,255,255,.92)', []], [4.5, '#2f7bff', []]].forEach(function (style) {
         ctx.beginPath();
         ctx.lineWidth = style[0]; ctx.strokeStyle = style[1]; ctx.setLineDash(style[2]);
         ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -884,16 +884,16 @@ function initRouteMap(mapEl, pts, dayIdx) {
       var isActive = (i === active);
       ctx.save();
       ctx.translate(m.x, m.y);
-      ctx.shadowColor = 'rgba(60,50,40,.35)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 2;
+      ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 2;
       ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2);
-      ctx.fillStyle = isActive ? '#26221f' : '#ffffff';
+      ctx.fillStyle = isActive ? '#111111' : '#ffffff';
       ctx.fill();
       ctx.shadowColor = 'transparent';
-      ctx.lineWidth = 1.5; ctx.strokeStyle = isActive ? '#26221f' : 'rgba(120,105,90,.35)'; ctx.stroke();
-      drawPlaceIcon(ctx, iconForPlace(m.pt.pl), isActive ? '#ffffff' : '#4a423a');
-      // 编号小角标（右上粉色小圆）
+      ctx.lineWidth = 1.5; ctx.strokeStyle = isActive ? '#111111' : 'rgba(0,0,0,.20)'; ctx.stroke();
+      drawPlaceIcon(ctx, iconForPlace(m.pt.pl), isActive ? '#ffffff' : '#222222');
+      // 编号小角标（右上黑色小圆）
       ctx.beginPath(); ctx.arc(13, -13, 8, 0, Math.PI * 2);
-      ctx.fillStyle = '#c98f91'; ctx.fill();
+      ctx.fillStyle = '#222222'; ctx.fill();
       ctx.lineWidth = 1.8; ctx.strokeStyle = '#fff'; ctx.stroke();
       ctx.fillStyle = '#fff';
       ctx.font = '700 10px sans-serif';
