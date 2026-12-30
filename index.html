@@ -630,22 +630,24 @@ function destroyRouteMap() {
 function initRouteMap(mapEl, pts) {
   if (!pts.length || !window.L) return false;
   try {
-    var map = L.map(mapEl, { scrollWheelZoom: true, attributionControl: true });
+    // 缩放上限 16：再深街道细节也够看，且避免瓦片无数据时出现灰底
+    var map = L.map(mapEl, { scrollWheelZoom: true, attributionControl: true, maxZoom: 16, minZoom: 9 });
     routeLeafletMap = map;
     map.attributionControl.setPrefix(false);
-    // 免 key 瓦片：Esri 街道图为主（CARTO 现需 API key、OSM 官方瓦片会拦），OSM-DE 作后备
-    var tiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
-      attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community'
+    // 免 key 瓦片：OSM-DE 为主（实测首尔 z13–16 都有街道数据）；
+    // Esri 首尔 z14 起只返回 "Map data not yet available" 灰图，故只作后备且 maxNativeZoom 13 放大显示
+    var tiles = L.tileLayer('https://{s}.tile.openstreetmap.de/{z}/{x}/{y}.png', {
+      subdomains: 'abc', maxZoom: 16, maxNativeZoom: 16,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     });
     var tileErrors = 0, swapped = false;
     tiles.on('tileerror', function () {
       if (!swapped && ++tileErrors >= 4) {
         swapped = true;
         map.removeLayer(tiles);
-        L.tileLayer('https://{s}.tile.openstreetmap.de/{z}/{x}/{y}.png', {
-          subdomains: 'abc', maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16, maxNativeZoom: 13,
+          attribution: 'Tiles &copy; Esri'
         }).addTo(map);
       }
     });
@@ -667,11 +669,23 @@ function initRouteMap(mapEl, pts) {
     if (latlngs.length > 1) {
       L.polyline(latlngs, { color: '#ffffff', weight: 7, opacity: 0.85 }).addTo(map);
       L.polyline(latlngs, { color: '#c98f91', weight: 3.5, opacity: 0.95, dashArray: '7 6' }).addTo(map);
-      map.fitBounds(L.latLngBounds(latlngs), { padding: [34, 34] });
-    } else {
-      map.setView(latlngs[0], 14);
     }
-    setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 60);
+    // 框住当天全部点：padding 留边、maxZoom 封顶 16（地点很集中时也不会钻进无瓦片的深缩放）
+    function fitDay() {
+      if (routeLeafletMap !== map) return;
+      try {
+        map.invalidateSize();
+        if (latlngs.length > 1) {
+          map.fitBounds(L.latLngBounds(latlngs), { padding: [36, 36], maxZoom: 16 });
+        } else {
+          map.setView(latlngs[0], 15);
+        }
+      } catch (e) {}
+    }
+    fitDay();
+    // 切天/切页后容器尺寸可能刚稳定，invalidateSize 后重新 fit，避免按错误尺寸算缩放（标记挤一簇）
+    setTimeout(fitDay, 60);
+    setTimeout(fitDay, 300);
     return true;
   } catch (e) {
     destroyRouteMap();
