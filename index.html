@@ -136,8 +136,8 @@ footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 1
 <button type="button" class="cat" onclick="this.textContent=this.textContent==='🐈'?'🦌':'🐈'">🐈</button>
 
 <script>
-var STORAGE_KEY = 'seoulSoftlyPlanV7';
-var PREV_STORAGE_KEY = 'seoulSoftlyPlanV6';
+var STORAGE_KEY = 'seoulSoftlyPlanV8';
+var PREV_STORAGE_KEY = 'seoulSoftlyPlanV7';
 var MEMO_KEY = 'seoulSoftlyMemoV3';
 
 var DEFAULT_DAYS = [
@@ -173,7 +173,7 @@ var DEFAULT_DAYS = [
       { time: '中午', name: '南山公园', note: '首尔塔能上就去，上不了就算', query: 'Namsan Park Seoul', cnQuery: '韩国首尔南山公园' },
       { time: '下午', name: '逛街', note: '', query: 'Myeongdong Seoul', cnQuery: '韩国首尔明洞' },
       { time: '傍晚', name: '汉江', note: '', query: 'Banpo Hangang Park', cnQuery: '韩国首尔盘浦汉江公园' },
-      { time: '晚上', name: '人生四宫格', note: '', query: 'Photo booth Seoul', cnQuery: '韩国首尔 拍贴' }
+      { time: '晚上', name: 'mono', note: '모노맨션 Monomansion 四宫格', query: 'Mono Mansion Seoul', cnQuery: '韩国首尔 mono 모노맨션' }
     ]
   },
   {
@@ -191,33 +191,34 @@ var DEFAULT_DAYS = [
 ];
 
 
-// 地点照片：按关键词自动匹配（中/韩/英），新增地点不用填链接也会自动出图
+// 地点照片：具体店/地点本身的照片（门头/标志性场景），关键词即时匹配；新地点再由下方 Wikimedia API 自动补图
 var PLACE_IMAGES = [
-  { keys: ['olive young','oliveyoung','올리브영','欧利芙洋'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/OliveYoung_store.png?width=800' },
-  { keys: ['滑冰','市厅','서울광장','스케이트','ice rink','seoul plaza'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Seoul_city_hall_plaza_ice-rink.jpg?width=800' },
-  { keys: ['梨大','梨花','이화','ewha'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ewha_Campus_Complex.jpg?width=800' },
-  { keys: ['狎鸥亭','압구정','apgujeong'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Apgujeong_station_7487.jpg?width=800' },
-  { keys: ['梨泰院','이태원','itaewon'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/20231103_-_Itaewon_-_3.jpg?width=800' },
-  { keys: ['景福宫','경복궁','gyeongbokgung'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Gyeongbokgung%28palace%29_Geunjeongjeon%28hall%29.jpg?width=800' },
-  { keys: ['首尔塔','n首尔塔','남산타워','n서울타워','seoul tower','namsan tower'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/N_Seoul_Tower_%2813952097192%29.jpg?width=800' },
-  { keys: ['南山','남산','namsan'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/N-Seoul-Tower_and_Namsan_Park_%2826876783888%29.jpg?width=800' },
-  { keys: ['汉江','한강','hangang','han river'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Yeouido_Han_River_Seoul_Bamseom_Pixabay_1602524.jpg?width=800' },
-  { keys: ['四宫格','拍贴','人生四格','포토부스','네컷','photo booth','photobooth'], src: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800&q=80&auto=format&fit=crop' },
-  { keys: ['首尔林','서울숲','seoul forest'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/SeoulForest.jpg?width=800' },
-  { keys: ['圣水','성수','seongsu'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Seongsu-dong_20220521.jpg?width=800' },
-  { keys: ['机场','仁川','인천공항','공항','airport','incheon'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/ICN_T1_Terminal.jpg?width=800' },
-  { keys: ['明洞','명동','myeongdong'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Crowd_at_Myeongdong%2C_Seoul.jpg?width=800' },
-  { keys: ['弘大','홍대','hongdae'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hongdae_Street.jpg?width=800' },
-  { keys: ['北村','북촌','bukchon','韩屋','한옥'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bukchon_Hanok_Village_01.jpg?width=800' },
-  { keys: ['大创','다이소','daiso'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Daiso_Myeongdong%2C_Seoul.jpg?width=800' },
-  { keys: ['江南','강남','gangnam'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Teheran-ro_Yeongdong-daero_crossing_7.jpg?width=800' },
-  { keys: ['咖啡','카페','cafe','coffee','甜点','蛋糕'], src: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80&auto=format&fit=crop' },
-  { keys: ['购物','逛街','免税','쇼핑','면세','shopping','买手','化妆品','面膜'], src: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=800&q=80&auto=format&fit=crop' },
-  { keys: ['吃饭','餐厅','美食','烤肉','맛집','식당','restaurant','food'], src: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80&auto=format&fit=crop' },
-  { keys: ['公园','공원','park','森林','숲'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/SeoulForest.jpg?width=800' },
-  { keys: ['宫','궁','palace'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Gyeongbokgung%28palace%29_Geunjeongjeon%28hall%29.jpg?width=800' }
+  { keys: ['mono', '모노맨션', 'monomansion', 'mono mansion'], src: 'https://zoapik.com/wp-content/uploads/2026/12/mono-mansion-itaewon-photo-booth-2.jpg' },
+  { keys: ['olive young', 'oliveyoung', '올리브영', '欧利芙洋'], src: 'https://vr.visitkorea.or.kr/vk/assets/images/column/2023/1122/column_05.jpg' },
+  { keys: ['滑冰', '市厅', '서울광장', '스케이트', 'ice rink', 'seoul plaza'], src: 'https://img.seoul.co.kr/img/upload/2023/12/15/SSC_20231215113712_O2.jpg' },
+  { keys: ['梨大', '梨花', '이화', 'ewha'], src: 'https://cdn.imweb.me/thumbnail/20240401/e5024f4d5bb1f.jpg' },
+  { keys: ['狎鸥亭', '압구정', 'apgujeong'], src: 'https://www.theseoulguide.com/wp-content/uploads/2021/10/apgujeong_rodeo_street_seoul_korea.jpg' },
+  { keys: ['梨泰院', '이태원', 'itaewon'], src: 'https://images.pexels.com/photos/35838395/pexels-photo-35838395.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['景福宫', '경복궁', 'gyeongbokgung'], src: 'https://images.pexels.com/photos/34665085/pexels-photo-34665085.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['首尔塔', 'n首尔塔', '남산타워', 'n서울타워', 'seoul tower', 'namsan tower'], src: 'https://images.pexels.com/photos/5574884/pexels-photo-5574884.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['南山', '남산', 'namsan'], src: 'https://images.pexels.com/photos/5574884/pexels-photo-5574884.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['汉江', '한강', 'hangang', 'han river'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banpo_Bridge_Moonlight_Rainbow_Fountain_at_night_-_2023-08-14.jpg?width=800' },
+  { keys: ['首尔林', '서울숲', 'seoul forest'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/SeoulForest.jpg?width=800' },
+  { keys: ['圣水', '성수', 'seongsu'], src: 'https://www.getkoreainside.com/images/taste-korea/seongsu-cafe-street.webp' },
+  { keys: ['机场', '仁川', '인천공항', '공항', 'airport', 'incheon'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Incheon_International_Airport_Interior.jpg?width=800' },
+  { keys: ['明洞', '명동', 'myeongdong'], src: 'https://images.pexels.com/photos/8692830/pexels-photo-8692830.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['弘大', '홍대', 'hongdae'], src: 'https://images.pexels.com/photos/2128040/pexels-photo-2128040.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['北村', '북촌', 'bukchon', '韩屋', '한옥'], src: 'https://images.pexels.com/photos/33019244/pexels-photo-33019244.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['大创', '다이소', 'daiso'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Daiso_Myeongdong%2C_Seoul.jpg?width=800' },
+  { keys: ['江南', '강남', 'gangnam'], src: 'https://images.pexels.com/photos/33015649/pexels-photo-33015649.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['咖啡', '카페', 'cafe', 'coffee', '甜点', '蛋糕'], src: 'https://images.pexels.com/photos/36812470/pexels-photo-36812470.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['购物', '逛街', '免税', '쇼핑', '면세', 'shopping', '买手', '化妆品', '面膜'], src: 'https://images.pexels.com/photos/5632404/pexels-photo-5632404.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['吃饭', '餐厅', '美食', '烤肉', '맛집', '식당', 'restaurant', 'food'], src: 'https://images.pexels.com/photos/31680626/pexels-photo-31680626.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['公园', '공원', 'park', '森林', '숲'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/SeoulForest.jpg?width=800' },
+  { keys: ['宫', '궁', 'palace'], src: 'https://images.pexels.com/photos/34665085/pexels-photo-34665085.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { keys: ['四宫格', '拍贴', '人生四格', '포토부스', '네컷', 'photo booth', 'photobooth'], src: 'https://zoapik.com/wp-content/uploads/2026/12/mono-mansion-itaewon-photo-booth-2.jpg' }
 ];
-var FALLBACK_IMAGE = 'https://commons.wikimedia.org/wiki/Special:FilePath/Seoul_Night_Skyline_2022.jpg?width=800';
+var FALLBACK_IMAGE = 'https://images.pexels.com/photos/2246790/pexels-photo-2246790.jpeg?auto=compress&cs=tinysrgb&w=800';
 
 function placeImageFor(place) {
   place = place || {};
@@ -231,6 +232,74 @@ function placeImageFor(place) {
     }
   }
   return FALLBACK_IMAGE;
+}
+
+// 真自动配图：按地点名查 Wikipedia/Wikimedia Commons（中/韩/英），找到该地点本身的图就换上并存进数据
+var imageLookupCache = {};
+function normalizeTitle(t) {
+  var trad = { '韩':'韓','乐':'樂','广':'廣','场':'場','门':'門','东':'東','国':'國','汉':'漢','宫':'宮','岛':'島','桥':'橋','车':'車','站':'站','馆':'館','园':'園','山':'山','龙':'龍','华':'華','庆':'慶','圣':'聖','水':'水','林':'林','机':'機','场':'場','厅':'廳','市':'市','梨':'梨','泰':'泰','院':'院','景':'景','福':'福','南':'南','江':'江','明':'明','洞':'洞','狎':'狎','鸥':'鷗','亭':'亭','首':'首','尔':'爾','塔':'塔','村':'村','屋':'屋','北':'北','藏':'藏','天':'天','世':'世','界':'界' };
+  return String(t || '').toLowerCase().replace(/[\s·・\-_()（）]/g, '').split('').map(function (c) { return trad[c] || c; }).join('');
+}
+function cleanThumb(url) {
+  return String(url || '').split('?')[0];
+}
+function wikiSearch(lang, q) {
+  var url = 'https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json&origin=*'
+    + '&generator=search&gsrsearch=' + encodeURIComponent(q) + '&gsrlimit=5'
+    + '&prop=pageimages&piprop=thumbnail&pithumbsize=800';
+  return fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+    var pages = d && d.query && d.query.pages ? Object.keys(d.query.pages).map(function (k) { return d.query.pages[k]; }) : [];
+    pages.sort(function (a, b) { return (a.index || 99) - (b.index || 99); });
+    return pages;
+  });
+}
+function commonsSearch(q) {
+  var url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*'
+    + '&generator=search&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap')
+    + '&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url|mime&iiurlwidth=800';
+  return fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+    var pages = d && d.query && d.query.pages ? Object.keys(d.query.pages).map(function (k) { return d.query.pages[k]; }) : [];
+    pages.sort(function (a, b) { return (a.index || 99) - (b.index || 99); });
+    for (var i = 0; i < pages.length; i++) {
+      var info = pages[i].imageinfo && pages[i].imageinfo[0];
+      if (info && info.thumburl && /^image\/(jpeg|png|webp)$/.test(info.mime || '')) return cleanThumb(info.thumburl);
+    }
+    return '';
+  });
+}
+function lookupPlaceImage(name) {
+  var q = String(name || '').trim();
+  if (q.length < 2) return Promise.resolve('');
+  if (imageLookupCache[q]) return imageLookupCache[q];
+  var core = normalizeTitle(q);
+  var langs = ['zh', 'ko', 'en'];
+  var queries = [q, q + ' 首尔', q + ' 서울', q + ' Seoul'];
+  var chain = Promise.resolve('');
+  queries.forEach(function (query) {
+    langs.forEach(function (lang) {
+      chain = chain.then(function (found) {
+        if (found) return found;
+        return wikiSearch(lang, query).then(function (pages) {
+          for (var i = 0; i < pages.length; i++) {
+            var t = normalizeTitle(pages[i].title);
+            var thumb = pages[i].thumbnail && pages[i].thumbnail.source;
+            // 只接受标题与地点名对得上的条目，避免配到无关图
+            if (thumb && (t === core || t.indexOf(core) !== -1 || core.indexOf(t) !== -1)) return cleanThumb(thumb);
+          }
+          return '';
+        }).catch(function () { return ''; });
+      });
+    });
+  });
+  chain = chain.then(function (found) {
+    if (found) return found;
+    return commonsSearch(q + ' Seoul').catch(function () { return ''; });
+  }).then(function (found) {
+    if (found) return found;
+    return commonsSearch(q).catch(function () { return ''; });
+  });
+  imageLookupCache[q] = chain;
+  return chain;
 }
 
 function naverUrl(q) {
@@ -326,14 +395,27 @@ function createPlaceEl(place) {
   aA.textContent = '高德地图 ↗';
   aA.href = place.amapHref || amapUrl(place.cnQuery || (place.name ? '韩国首尔 ' + place.name : ''));
 
+  var lookupTimer = null;
+  var lookupSeq = 0;
   title.oninput = function () {
     nA.href = naverUrl(title.value);
     aA.href = amapUrl(title.value ? '韩国首尔 ' + title.value : '');
-    if (!row.dataset.image) {
-      var next = placeImageFor({ name: title.value, note: note.value });
-      if (photo.getAttribute('src') !== next) photo.src = next;
-      photo.alt = title.value || '首尔';
-    }
+    photo.alt = title.value || '首尔';
+    // 先用关键词库即时预览，停手后自动去 Wikimedia 查这个地点本身的图
+    var preview = placeImageFor({ name: title.value, note: note.value });
+    if (photo.getAttribute('src') !== preview) photo.src = preview;
+    var seq = ++lookupSeq;
+    var nameAtInput = title.value.trim();
+    if (lookupTimer) clearTimeout(lookupTimer);
+    if (nameAtInput.length < 2) { delete row.dataset.image; return; }
+    lookupTimer = setTimeout(function () {
+      lookupPlaceImage(nameAtInput).then(function (url) {
+        if (!url || seq !== lookupSeq || title.value.trim() !== nameAtInput) return; // 竞态：只认最新一次输入
+        row.dataset.image = url; // 保存时 collectPlan 会把 image 一起存进数据
+        photo.style.display = 'block';
+        photo.src = url;
+      }).catch(function () { /* 查不到就保留关键词预览/兜底图 */ });
+    }, 600);
   };
 
   bar.appendChild(nA);
@@ -579,6 +661,15 @@ function initMemo() {
     }
   } catch (e) {}
   if (Array.isArray(saved) && saved.length > 0) {
+    saved.forEach(function (day) {
+      (day.places || []).forEach(function (pl) {
+        if (pl.name === '人生四宫格' || pl.name === '人生四格') {
+          pl.name = 'mono';
+          pl.note = pl.note || '모노맨션 Monomansion 四宫格';
+          delete pl.image;
+        }
+      });
+    });
     renderDays(saved);
   } else {
     renderDays(DEFAULT_DAYS);
