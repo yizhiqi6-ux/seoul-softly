@@ -51,7 +51,6 @@ a{color:inherit}
 .place.open .placeMapBar{display:flex}
 .mapChip{font-size:13px;text-decoration:none;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:#fffdfa;color:#6d5350;white-space:nowrap;display:inline-block}
 .mapChip.naver{background:#eef4ec;border-color:#d4e0d0;color:#466141}
-.mapChip.amap{background:#f0f3f7;border-color:#d7e0ea;color:#455d78}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .actions select,.actions button{border:1px solid var(--line);background:#fffaf6;color:#88776d;border-radius:20px;padding:9px 14px;font-size:14px;cursor:pointer}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -68,6 +67,13 @@ a{color:inherit}
 .mapLandmarkInfo b{font-size:15px;font-weight:500;display:block}
 .mapLandmarkInfo small{font-size:13px;color:var(--muted)}
 .mapLandmarkBtns{display:flex;gap:6px;flex-shrink:0}
+.routeMap{position:relative;height:360px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#f3efe4,#e9efe2 55%,#e7eef0);border:1px solid var(--line);margin-bottom:12px}
+.routeMap svg{position:absolute;inset:0;width:100%;height:100%}
+.mapPin{position:absolute;transform:translate(-50%,-100%);width:28px;height:28px;border-radius:50% 50% 50% 4px;rotate:-45deg;background:#c98f91;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px #5b403033;cursor:pointer;font-size:13px;padding:0;z-index:2}
+.mapPin span{display:block;rotate:45deg}
+.mapPin.active{background:#7d9b76}
+.mapPinLabel{position:absolute;transform:translate(-50%,6px);background:#fffdfae8;border:1px solid var(--line);border-radius:12px;padding:2px 8px;font-size:12px;white-space:nowrap;z-index:3;pointer-events:none}
+.routeBtn{display:block;text-align:center;background:#03c75a;color:#fff;text-decoration:none;border-radius:24px;padding:13px;font-size:16px;margin:12px 0 4px}
 .mapTip{font-size:13px;color:var(--muted);background:#f3ece6;padding:10px 13px;border-radius:5px;margin-bottom:16px;line-height:1.6}
 .memo{background:#f0e8e3;border:1px solid #e6d9d1;padding:15px;margin-top:22px}
 .memo h3{font:italic 20px Georgia;margin:0 0 10px}
@@ -112,8 +118,8 @@ footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 1
   </section>
 
   <section id="map" hidden>
-    <div class="intro"><h2>route by day</h2><span>NAVER · AMAP LINKS</span></div>
-    <div class="mapTip">Naver 与高德地图无法稳定直接嵌入网页，这里按天汇总了行程地标，点按钮直接跳转搜索或导航。</div>
+    <div class="intro"><h2>route by day</h2><span>NAVER MAP</span></div>
+    <div class="mapTip">点日期看那天全部地点，点标记看地点名；下方按钮在 Naver Map 打开当天路线。</div><div class="dayTabs" id="mapDayTabs"></div>
     <div id="mapSummary"></div>
   </section>
 
@@ -136,8 +142,9 @@ footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 1
 <button type="button" class="cat" onclick="this.textContent=this.textContent==='🐈'?'🦌':'🐈'">🐈</button>
 
 <script>
-var STORAGE_KEY = 'seoulSoftlyPlanV8';
-var PREV_STORAGE_KEY = 'seoulSoftlyPlanV7';
+var STORAGE_KEY = 'seoulSoftlyPlanV9';
+var PREV_STORAGE_KEY = 'seoulSoftlyPlanV8';
+var PREV2_STORAGE_KEY = 'seoulSoftlyPlanV7';
 var MEMO_KEY = 'seoulSoftlyMemoV3';
 
 var DEFAULT_DAYS = [
@@ -146,10 +153,10 @@ var DEFAULT_DAYS = [
     date: 'THU · 01.29',
     note: 'Olive Young · 明洞 · 滑冰',
     places: [
-      { time: '白天', name: 'Olive Young 逛街', note: '化妆品、面膜慢慢挑', query: 'Olive Young Myeongdong', cnQuery: '韩国首尔明洞 Olive Young' },
-      { time: '白天', name: '逛街吃饭', note: '', query: 'Myeongdong Seoul', cnQuery: '韩国首尔明洞' },
-      { time: '晚上', name: '明洞吃饭', note: '', query: 'Myeongdong Seoul', cnQuery: '韩国首尔明洞' },
-      { time: '晚上', name: '首尔市厅滑冰场', note: '1000韩元/人，含冰鞋头盔；自带手套帽子围巾', query: 'Seoul Plaza Ice Rink', cnQuery: '韩国首尔市厅滑冰场' }
+      { time: '白天', name: 'Olive Young 逛街', lat: 37.5636, lng: 126.9828, note: '化妆品、面膜慢慢挑', query: '올리브영 명동', cnQuery: '韩国首尔明洞 Olive Young' },
+      { time: '白天', name: '逛街吃饭', lat: 37.5638, lng: 126.9826, note: '', query: '명동', cnQuery: '韩国首尔明洞' },
+      { time: '晚上', name: '明洞吃饭', lat: 37.5625, lng: 126.9845, note: '', query: '명동', cnQuery: '韩国首尔明洞' },
+      { time: '晚上', name: '首尔市厅滑冰场', lat: 37.5653, lng: 126.9783, note: '1000韩元/人，含冰鞋头盔；自带手套帽子围巾', query: '서울광장 스케이트장', cnQuery: '韩国首尔市厅滑冰场' }
     ]
   },
   {
@@ -157,10 +164,10 @@ var DEFAULT_DAYS = [
     date: 'FRI · 01.30',
     note: '梨大 · 狎鸥亭 · 梨泰院日落',
     places: [
-      { time: '上午', name: '梨大', note: '', query: 'Ewha Womans University', cnQuery: '韩国首尔梨花女子大学' },
-      { time: '中午', name: '狎鸥亭', note: '', query: 'Apgujeong Seoul', cnQuery: '韩国首尔狎鸥亭' },
-      { time: '下午', name: '咖啡厅', note: '找一家漂亮的坐坐', query: 'Cafe Apgujeong Seoul', cnQuery: '韩国首尔狎鸥亭 咖啡厅' },
-      { time: '傍晚', name: '梨泰院看日落', note: '', query: 'Itaewon Seoul', cnQuery: '韩国首尔梨泰院' },
+      { time: '上午', name: '梨大', lat: 37.5615, lng: 126.9468, note: '', query: '이화여자대학교', cnQuery: '韩国首尔梨花女子大学' },
+      { time: '中午', name: '狎鸥亭', lat: 37.527, lng: 127.0396, note: '', query: '압구정로데오거리', cnQuery: '韩国首尔狎鸥亭' },
+      { time: '下午', name: '咖啡厅', lat: 37.5265, lng: 127.0385, note: '找一家漂亮的坐坐', query: '압구정 카페', cnQuery: '韩国首尔狎鸥亭 咖啡厅' },
+      { time: '傍晚', name: '梨泰院看日落', lat: 37.538, lng: 126.987, note: '', query: '이태원', cnQuery: '韩国首尔梨泰院' },
       { time: '晚上', name: '待定', note: '', query: '', cnQuery: '' }
     ]
   },
@@ -169,11 +176,11 @@ var DEFAULT_DAYS = [
     date: 'SAT · 01.31',
     note: '景福宫 · 南山 · 汉江',
     places: [
-      { time: '上午', name: '景福宫', note: '', query: 'Gyeongbokgung Palace', cnQuery: '韩国首尔景福宫' },
-      { time: '中午', name: '南山公园', note: '首尔塔能上就去，上不了就算', query: 'Namsan Park Seoul', cnQuery: '韩国首尔南山公园' },
-      { time: '下午', name: '逛街', note: '', query: 'Myeongdong Seoul', cnQuery: '韩国首尔明洞' },
-      { time: '傍晚', name: '汉江', note: '', query: 'Banpo Hangang Park', cnQuery: '韩国首尔盘浦汉江公园' },
-      { time: '晚上', name: 'mono', note: '모노맨션 Monomansion 四宫格', query: 'Mono Mansion Seoul', cnQuery: '韩国首尔 mono 모노맨션' }
+      { time: '上午', name: '景福宫', lat: 37.5796, lng: 126.977, note: '', query: '경복궁', cnQuery: '韩国首尔景福宫' },
+      { time: '中午', name: '南山公园', lat: 37.5512, lng: 126.9882, note: '首尔塔能上就去，上不了就算', query: '남산서울타워', cnQuery: '韩国首尔南山公园' },
+      { time: '下午', name: '逛街', lat: 37.5638, lng: 126.9826, note: '', query: '명동', cnQuery: '韩国首尔明洞' },
+      { time: '傍晚', name: '汉江', lat: 37.5096, lng: 126.9949, note: '', query: '반포한강공원', cnQuery: '韩国首尔盘浦汉江公园' },
+      { time: '晚上', name: 'mono', lat: 37.5345, lng: 126.9946, note: '모노맨션 Monomansion 四宫格', query: '모노맨션 이태원', cnQuery: '韩国首尔 mono 모노맨션' }
     ]
   },
   {
@@ -181,11 +188,11 @@ var DEFAULT_DAYS = [
     date: 'SUN · 02.01',
     note: '圣水 · 首尔林 · 深夜去机场',
     places: [
-      { time: '上午', name: '圣水', note: '', query: 'Seongsu Seoul', cnQuery: '韩国首尔圣水洞' },
-      { time: '中午', name: '首尔林', note: '', query: 'Seoul Forest', cnQuery: '韩国首尔林' },
-      { time: '下午', name: '打卡', note: '', query: 'Seongsu Seoul', cnQuery: '韩国首尔圣水洞' },
-      { time: '晚上', name: '收拾 · 吃饭 · 逛', note: '', query: 'Seoul Station', cnQuery: '韩国首尔站' },
-      { time: '23:00', name: '去机场', note: '约十一点左右出发', query: 'Incheon International Airport', cnQuery: '仁川国际机场' }
+      { time: '上午', name: '圣水', lat: 37.5446, lng: 127.0557, note: '', query: '성수동', cnQuery: '韩国首尔圣水洞' },
+      { time: '中午', name: '首尔林', lat: 37.5444, lng: 127.0374, note: '', query: '서울숲', cnQuery: '韩国首尔林' },
+      { time: '下午', name: '打卡', lat: 37.543, lng: 127.056, note: '', query: '성수동', cnQuery: '韩国首尔圣水洞' },
+      { time: '晚上', name: '收拾 · 吃饭 · 逛', lat: 37.5547, lng: 126.9707, note: '', query: '서울역', cnQuery: '韩国首尔站' },
+      { time: '23:00', name: '去机场', lat: 37.4602, lng: 126.4407, note: '约十一点左右出发', query: '인천국제공항', cnQuery: '仁川国际机场' }
     ]
   }
 ];
@@ -307,15 +314,13 @@ function naverUrl(q) {
   return s ? 'https://map.naver.com/p/search/' + encodeURIComponent(s) : 'https://map.naver.com/';
 }
 
-function amapUrl(q) {
-  var s = String(q || '').trim();
-  return s ? 'https://ditu.amap.com/search?query=' + encodeURIComponent(s) : 'https://ditu.amap.com/';
-}
 
 function createPlaceEl(place) {
   place = place || {};
   var row = document.createElement('div');
   row.className = 'place';
+  if (place.lat && place.lng) { row.dataset.lat = place.lat; row.dataset.lng = place.lng; }
+  if (place.query) row.dataset.query = place.query;
 
   var main = document.createElement('div');
   main.className = 'placeMain';
@@ -388,18 +393,12 @@ function createPlaceEl(place) {
   nA.textContent = 'Naver 地图 ↗';
   nA.href = place.naverHref || naverUrl(place.query || place.name);
 
-  var aA = document.createElement('a');
-  aA.className = 'mapChip amap';
-  aA.target = '_blank';
-  aA.rel = 'noopener';
-  aA.textContent = '高德地图 ↗';
-  aA.href = place.amapHref || amapUrl(place.cnQuery || (place.name ? '韩国首尔 ' + place.name : ''));
 
   var lookupTimer = null;
+  var geoTimer = null;
   var lookupSeq = 0;
   title.oninput = function () {
     nA.href = naverUrl(title.value);
-    aA.href = amapUrl(title.value ? '韩国首尔 ' + title.value : '');
     photo.alt = title.value || '首尔';
     // 先用关键词库即时预览，停手后自动去 Wikimedia 查这个地点本身的图
     var preview = placeImageFor({ name: title.value, note: note.value });
@@ -416,10 +415,16 @@ function createPlaceEl(place) {
         photo.src = url;
       }).catch(function () { /* 查不到就保留关键词预览/兜底图 */ });
     }, 600);
+    delete row.dataset.lat; delete row.dataset.lng; row.dataset.query = nameAtInput;
+    if (geoTimer) clearTimeout(geoTimer);
+    if (nameAtInput.length >= 2) geoTimer = setTimeout(function () {
+      geocodePlace(nameAtInput).then(function (c) {
+        if (c && title.value.trim() === nameAtInput) { row.dataset.lat = c.lat; row.dataset.lng = c.lng; }
+      }).catch(function () {});
+    }, 900);
   };
 
   bar.appendChild(nA);
-  bar.appendChild(aA);
   row.appendChild(main);
   row.appendChild(bar);
   return row;
@@ -512,8 +517,10 @@ function collectPlan() {
         name: row.querySelector('.titleInput').value,
         note: row.querySelector('.noteInput').value,
         naverHref: row.querySelector('.mapChip.naver').href,
-        amapHref: row.querySelector('.mapChip.amap').href,
-        image: row.dataset.image || ''
+        image: row.dataset.image || '',
+        lat: row.dataset.lat ? Number(row.dataset.lat) : null,
+        lng: row.dataset.lng ? Number(row.dataset.lng) : null,
+        query: row.dataset.query || row.querySelector('.titleInput').value
       });
     }
     out.push({
@@ -526,79 +533,179 @@ function collectPlan() {
   return out;
 }
 
+// 默认地点坐标（旧保存数据按名字补坐标）；新增地点走地理编码兜底
+var PLACE_COORDS = [
+  { keys: ['mono', '모노맨션'], lat: 37.5345, lng: 126.9946 },
+  { keys: ['olive young', '올리브영'], lat: 37.5636, lng: 126.9828 },
+  { keys: ['滑冰', '市厅', '서울광장'], lat: 37.5653, lng: 126.9783 },
+  { keys: ['梨大', '梨花', '이화', 'ewha'], lat: 37.5615, lng: 126.9468 },
+  { keys: ['狎鸥亭', '압구정', 'apgujeong'], lat: 37.5270, lng: 127.0396 },
+  { keys: ['咖啡', '카페', 'cafe'], lat: 37.5265, lng: 127.0385 },
+  { keys: ['梨泰院', '이태원', 'itaewon'], lat: 37.5380, lng: 126.9870 },
+  { keys: ['景福宫', '경복궁'], lat: 37.5796, lng: 126.9770 },
+  { keys: ['南山', '首尔塔', '남산'], lat: 37.5512, lng: 126.9882 },
+  { keys: ['汉江', '한강', 'hangang'], lat: 37.5096, lng: 126.9949 },
+  { keys: ['首尔林', '서울숲'], lat: 37.5444, lng: 127.0374 },
+  { keys: ['圣水', '성수', 'seongsu'], lat: 37.5446, lng: 127.0557 },
+  { keys: ['机场', '仁川', '인천공항'], lat: 37.4602, lng: 126.4407 },
+  { keys: ['首尔站', '서울역', '收拾'], lat: 37.5547, lng: 126.9707 },
+  { keys: ['明洞', '명동', '逛街'], lat: 37.5638, lng: 126.9826 }
+];
+function coordsFor(place) {
+  if (place.lat && place.lng) return { lat: Number(place.lat), lng: Number(place.lng) };
+  var hay = [place.name, place.note, place.query].join(' ').toLowerCase();
+  if (!hay.trim() || hay.indexOf('待定') !== -1) return null;
+  for (var i = 0; i < PLACE_COORDS.length; i++) {
+    for (var j = 0; j < PLACE_COORDS[i].keys.length; j++) {
+      if (hay.indexOf(PLACE_COORDS[i].keys[j].toLowerCase()) !== -1) return { lat: PLACE_COORDS[i].lat, lng: PLACE_COORDS[i].lng };
+    }
+  }
+  return null;
+}
+var geoCache = {};
+function geocodePlace(name) {
+  var q = String(name || '').trim();
+  if (q.length < 2 || q === '待定') return Promise.resolve(null);
+  if (geoCache[q]) return geoCache[q];
+  var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=kr&q=' + encodeURIComponent(q + ' Seoul');
+  geoCache[q] = fetch(url, { headers: { 'Accept': 'application/json' } })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { return d && d[0] ? { lat: Number(d[0].lat), lng: Number(d[0].lon) } : null; })
+    .catch(function () { return null; });
+  return geoCache[q];
+}
+function naverRouteUrl(places) {
+  var pts = [];
+  places.forEach(function (pl) {
+    var c = coordsFor(pl);
+    if (c) pts.push({ c: c, name: pl.query || pl.name });
+  });
+  if (pts.length === 0) return 'https://map.naver.com/';
+  if (pts.length === 1) return naverUrl(pts[0].name);
+  function seg(p) { return p.c.lng + ',' + p.c.lat + ',' + encodeURIComponent(p.name) + ',,PLACE_POI'; }
+  var mid = pts.slice(1, -1).map(seg).join(':');
+  return 'https://map.naver.com/p/directions/' + seg(pts[0]) + '/' + (mid || '-') + '/' + seg(pts[pts.length - 1]) + '/-/walk';
+}
+
+var mapDayIdx = 0;
 function renderMapSummary() {
   var wrap = document.getElementById('mapSummary');
-  wrap.innerHTML = '';
+  var tabs = document.getElementById('mapDayTabs');
   var days = collectPlan();
+  wrap.innerHTML = ''; tabs.innerHTML = '';
+  days.forEach(function (day, i) {
+    var tab = document.createElement('button');
+    tab.type = 'button';
+    if (i === mapDayIdx) tab.className = 'active';
+    var parts = String(day.date || '').split('·');
+    var b = document.createElement('b');
+    b.textContent = (parts[1] || day.date || '').trim().replace(/^0/, '').replace('.0', '.');
+    tab.appendChild(b);
+    tab.appendChild(document.createTextNode((parts[0] || '').trim()));
+    tab.onclick = function () { mapDayIdx = i; renderMapSummary(); };
+    tabs.appendChild(tab);
+  });
+  var day = days[mapDayIdx] || days[0];
+  if (!day) return;
+  var valid = day.places.filter(function (pl) { return String(pl.name || '').trim(); });
 
-  for (var i = 0; i < days.length; i++) {
-    var day = days[i];
-    var card = document.createElement('div');
-    card.className = 'mapDayCard';
+  var card = document.createElement('div');
+  card.className = 'mapDayCard';
+  var head = document.createElement('div');
+  head.className = 'mapDayHead';
+  var h3 = document.createElement('h3'); h3.textContent = day.title;
+  var sm = document.createElement('small'); sm.textContent = day.date;
+  head.appendChild(h3); head.appendChild(sm); card.appendChild(head);
 
-    var head = document.createElement('div');
-    head.className = 'mapDayHead';
-    var h3 = document.createElement('h3');
-    h3.textContent = day.title;
-    var sm = document.createElement('small');
-    sm.textContent = day.date;
-    head.appendChild(h3);
-    head.appendChild(sm);
-    card.appendChild(head);
-
-    var valid = [];
-    for (var j = 0; j < day.places.length; j++) {
-      if (String(day.places[j].name || '').trim()) valid.push(day.places[j]);
+  // 内嵌地图：按经纬度投影的标记+连线，点标记看地点名
+  var mapEl = document.createElement('div');
+  mapEl.className = 'routeMap';
+  var pts = [];
+  valid.forEach(function (pl, i) { var c = coordsFor(pl); if (c) pts.push({ pl: pl, c: c, n: i + 1 }); });
+  if (pts.length) {
+    var lats = pts.map(function (p) { return p.c.lat; }), lngs = pts.map(function (p) { return p.c.lng; });
+    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+    var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+    var padLat = Math.max((maxLat - minLat) * 0.18, 0.004), padLng = Math.max((maxLng - minLng) * 0.18, 0.005);
+    minLat -= padLat; maxLat += padLat; minLng -= padLng; maxLng += padLng;
+    function X(lng) { return ((lng - minLng) / (maxLng - minLng) * 100); }
+    function Y(lat) { return (100 - (lat - minLat) / (maxLat - minLat) * 100); }
+    var svg = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'
+      + '<path d="M0,72 C25,64 45,78 70,68 C85,62 95,66 100,63 L100,100 L0,100 Z" fill="#cfe0e4" opacity="0.55"/>'
+      + '<g stroke="#ffffff" stroke-width="0.7" opacity="0.7">'
+      + [20,40,60,80].map(function (v) { return '<line x1="' + v + '" y1="0" x2="' + v + '" y2="100"/><line x1="0" y1="' + v + '" x2="100" y2="' + v + '"/>'; }).join('')
+      + '</g>';
+    if (pts.length > 1) {
+      svg += '<polyline fill="none" stroke="#c98f91" stroke-width="1.6" stroke-dasharray="3 2" points="'
+        + pts.map(function (p) { return X(p.c.lng).toFixed(2) + ',' + Y(p.c.lat).toFixed(2); }).join(' ') + '"/>';
     }
-
-    if (valid.length === 0) {
-      var empty = document.createElement('p');
-      empty.style.cssText = 'font-size:14px;color:#92877f;margin:6px 0 0';
-      empty.textContent = '这一天暂时还没有添加地点';
-      card.appendChild(empty);
-    } else {
-      for (var k = 0; k < valid.length; k++) {
-        var pl = valid[k];
-        var item = document.createElement('div');
-        item.className = 'mapLandmark';
-
-        var info = document.createElement('div');
-        info.className = 'mapLandmarkInfo';
-        var b = document.createElement('b');
-        b.textContent = (pl.time ? pl.time + ' · ' : '') + pl.name;
-        info.appendChild(b);
-        if (pl.note) {
-          var noteEl = document.createElement('small');
-          noteEl.textContent = pl.note;
-          info.appendChild(noteEl);
-        }
-
-        var btns = document.createElement('div');
-        btns.className = 'mapLandmarkBtns';
-
-        var nA = document.createElement('a');
-        nA.className = 'mapChip naver';
-        nA.target = '_blank';
-        nA.rel = 'noopener';
-        nA.href = pl.naverHref;
-        nA.textContent = 'Naver ↗';
-
-        var aA = document.createElement('a');
-        aA.className = 'mapChip amap';
-        aA.target = '_blank';
-        aA.rel = 'noopener';
-        aA.href = pl.amapHref;
-        aA.textContent = '高德 ↗';
-
-        btns.appendChild(nA);
-        btns.appendChild(aA);
-        item.appendChild(info);
-        item.appendChild(btns);
-        card.appendChild(item);
-      }
-    }
-    wrap.appendChild(card);
+    svg += '</svg>';
+    mapEl.innerHTML = svg;
+    var seen = {};
+    pts.forEach(function (p) {
+      var key = p.c.lat + ',' + p.c.lng;
+      var dup = seen[key] || 0; seen[key] = dup + 1;
+      var pin = document.createElement('button');
+      pin.type = 'button'; pin.className = 'mapPin';
+      pin.style.left = 'calc(' + X(p.c.lng) + '% + ' + (dup * 16) + 'px)';
+      pin.style.top = Y(p.c.lat) + '%';
+      pin.innerHTML = '<span>' + p.n + '</span>';
+      pin.title = p.pl.name;
+      pin.onclick = function () {
+        mapEl.querySelectorAll('.mapPin').forEach(function (el) { el.classList.remove('active'); });
+        pin.classList.add('active');
+        var old = mapEl.querySelector('.mapPinLabel'); if (old) old.remove();
+        var label = document.createElement('div');
+        label.className = 'mapPinLabel'; label.textContent = p.n + '. ' + p.pl.name;
+        label.style.left = pin.style.left; label.style.top = pin.style.top;
+        mapEl.appendChild(label);
+      };
+      mapEl.appendChild(pin);
+    });
+  } else {
+    mapEl.innerHTML = '<p style="padding:20px;color:#92877f;font-size:14px">这一天还没有能定位的地点</p>';
   }
+  card.appendChild(mapEl);
+
+  valid.forEach(function (pl, i) {
+    var item = document.createElement('div'); item.className = 'mapLandmark';
+    var info = document.createElement('div'); info.className = 'mapLandmarkInfo';
+    var b = document.createElement('b');
+    b.textContent = (i + 1) + '. ' + (pl.time ? pl.time + ' · ' : '') + pl.name;
+    info.appendChild(b);
+    if (pl.note) { var n = document.createElement('small'); n.textContent = pl.note; info.appendChild(n); }
+    var btns = document.createElement('div'); btns.className = 'mapLandmarkBtns';
+    var a = document.createElement('a');
+    a.className = 'mapChip naver'; a.target = '_blank'; a.rel = 'noopener';
+    a.href = pl.naverHref || naverUrl(pl.query || pl.name);
+    a.textContent = 'Naver ↗';
+    btns.appendChild(a); item.appendChild(info); item.appendChild(btns);
+    card.appendChild(item);
+    // 无坐标的新增地点：地理编码兜底，拿到后重绘地图
+    if (!coordsFor(pl) && pl.name !== '待定') {
+      geocodePlace(pl.name).then(function (c) {
+        if (!c) return;
+        pl.lat = c.lat; pl.lng = c.lng;
+        var rows = document.querySelectorAll('#plan .day')[mapDayIdx].querySelectorAll('.place');
+        rows.forEach(function (row) {
+          if (row.querySelector('.titleInput').value === pl.name) { row.dataset.lat = c.lat; row.dataset.lng = c.lng; }
+        });
+        if (!document.getElementById('map').hidden) renderMapSummary();
+      });
+    }
+  });
+  if (!valid.length) {
+    var empty = document.createElement('p');
+    empty.style.cssText = 'font-size:14px;color:#92877f;margin:6px 0 0';
+    empty.textContent = '这一天暂时还没有添加地点';
+    card.appendChild(empty);
+  }
+  var route = document.createElement('a');
+  route.className = 'routeBtn'; route.target = '_blank'; route.rel = 'noopener';
+  route.href = naverRouteUrl(valid);
+  route.textContent = '在 Naver Map 打开当天路线 ↗';
+  card.appendChild(route);
+  wrap.appendChild(card);
 }
 
 function showTab(id, b) {
@@ -657,12 +764,13 @@ function initMemo() {
     saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!Array.isArray(saved) || saved.length === 0) {
       // 旧版 V6 数据迁过来，不丢她改过的内容；图片按地点名自动补
-      saved = JSON.parse(localStorage.getItem(PREV_STORAGE_KEY));
+      saved = JSON.parse(localStorage.getItem(PREV_STORAGE_KEY)) || JSON.parse(localStorage.getItem(PREV2_STORAGE_KEY));
     }
   } catch (e) {}
   if (Array.isArray(saved) && saved.length > 0) {
     saved.forEach(function (day) {
       (day.places || []).forEach(function (pl) {
+        delete pl.amapHref;
         if (pl.name === '人生四宫格' || pl.name === '人生四格') {
           pl.name = 'mono';
           pl.note = pl.note || '모노맨션 Monomansion 四宫格';
