@@ -6,70 +6,77 @@
 <style>
 :root{--paper:#faf7f2;--ink:#433b37;--rose:#c98f91;--sage:#9ba58d;--line:#e7ddd6;--muted:#92877f}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Sans GB","PingFang SC",serif}
+body{margin:0;font-size:16px;line-height:1.55;background:var(--paper);color:var(--ink);font-family:"Hiragino Sans GB","PingFang SC",serif}
 button,input,select{font:inherit}
 a{color:inherit}
 .wrap{max-width:760px;margin:auto;padding:0 18px 90px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:23px 2px 14px;border-bottom:1px solid var(--line)}
 .brand{font:italic 25px Georgia,serif;letter-spacing:2px}
-.tiny{font:10px Georgia,serif;letter-spacing:2px;color:var(--muted)}
+.tiny{font:11px Georgia,serif;letter-spacing:2px;color:var(--muted)}
 .hero{position:relative;margin:18px 0 20px;min-height:330px;border-radius:4px;overflow:hidden;background:linear-gradient(120deg,#e8ddd9,#d7d8ce 55%,#eee5e0)}
 .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.18),transparent),url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1200') center/cover;opacity:.72;mix-blend-mode:screen}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(52,45,40,.48),transparent 65%)}
 .heroText{position:absolute;z-index:1;left:23px;bottom:23px;color:white}
-.heroText small{font:11px Georgia;letter-spacing:3px}
+.heroText small{font:12px Georgia;letter-spacing:3px}
 .heroText h1{font:italic 42px Georgia;margin:8px 0 3px;font-weight:400}
-.heroText p{font-size:12px;letter-spacing:2px;margin:0}
+.heroText p{font-size:14px;letter-spacing:2px;margin:0}
 .stamp{position:absolute;z-index:2;right:17px;top:17px;border:1px solid rgba(255,255,255,.8);border-radius:50%;width:75px;height:75px;display:grid;place-items:center;color:white;font:italic 12px Georgia;transform:rotate(12deg)}
 .intro{display:flex;justify-content:space-between;align-items:center;margin:22px 2px}
 .intro h2{font:italic 22px Georgia;margin:0}
-.intro span{font-size:11px;color:var(--muted);letter-spacing:1px}
+.intro span{font-size:13px;color:var(--muted);letter-spacing:1px}
 .tabs{display:flex;gap:8px;overflow:auto;margin:15px 0 20px}
-.tabs button{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 14px;border-radius:30px;font-size:12px;cursor:pointer}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);padding:9px 15px;border-radius:30px;font-size:14px;cursor:pointer}
 .tabs button.active{background:#e9d7d4;color:#6d5350;border-color:#e9d7d4}
-.day{border-top:1px solid var(--line);padding:17px 0}
+.dayTabs{display:flex;gap:8px;margin:4px 0 6px}
+.dayTabs button{flex:1;border:1px solid var(--line);background:#fffaf6;color:var(--muted);padding:10px 4px;border-radius:14px;font-size:13px;cursor:pointer;line-height:1.5}
+.dayTabs button b{display:block;font:italic 19px Georgia;color:var(--ink);font-weight:400}
+.dayTabs button.active{background:#e9d7d4;color:#6d5350;border-color:#e9d7d4}
+.day{display:none;border-top:1px solid var(--line);padding:17px 0}
+.day.active{display:block}
 .dayHead{display:flex;align-items:baseline;justify-content:space-between}
-.dayHead h3{font:italic 24px Georgia;margin:0}
-.dayHead small{font-size:11px;color:var(--muted);letter-spacing:1px}
-.dayNote{font-size:12px;color:var(--muted);margin:7px 0 14px}
+.dayHead h3{font:italic 26px Georgia;margin:0}
+.dayHead small{font-size:13px;color:var(--muted);letter-spacing:1px}
+.dayNote{font-size:14px;color:var(--muted);margin:7px 0 14px}
 .place{padding:11px 0;border-bottom:1px dashed #e6dcd5}
-.placeMain{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center}
-.timeInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;font:italic 14px Georgia;color:#a57d7c;padding:4px 0;outline:none}
-.place input.titleInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--ink);padding:4px 0;font-size:14px;outline:none}
-.place input.noteInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--muted);font-size:11px;margin-top:3px;padding:2px 0;outline:none}
+.placeMain{display:grid;grid-template-columns:60px 82px 1fr auto;gap:10px;align-items:center}
+.placePhoto{width:82px;height:72px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#eee1dc,#e3e6da);flex-shrink:0}
+.placePhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.timeInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;font:italic 15px Georgia;color:#a57d7c;padding:4px 0;outline:none}
+.place input.titleInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--ink);padding:4px 0;font-size:16px;outline:none}
+.place input.noteInput{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--muted);font-size:13px;margin-top:3px;padding:2px 0;outline:none}
 .place input:focus,.timeInput:focus{border-color:var(--rose)}
 .placeActions{display:flex;gap:6px;align-items:center}
-.miniBtn{font-size:11px;text-decoration:none;color:#927b70;border:1px solid var(--line);border-radius:20px;padding:5px 9px;background:#fffaf6;cursor:pointer;white-space:nowrap}
-.placeMapBar{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:9px 0 2px 82px}
+.miniBtn{font-size:13px;text-decoration:none;color:#927b70;border:1px solid var(--line);border-radius:20px;padding:5px 9px;background:#fffaf6;cursor:pointer;white-space:nowrap}
+.placeMapBar{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:9px 0 2px 152px}
 .place.open .placeMapBar{display:flex}
-.mapChip{font-size:11px;text-decoration:none;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:#fffdfa;color:#6d5350;white-space:nowrap;display:inline-block}
+.mapChip{font-size:13px;text-decoration:none;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:#fffdfa;color:#6d5350;white-space:nowrap;display:inline-block}
 .mapChip.naver{background:#eef4ec;border-color:#d4e0d0;color:#466141}
 .mapChip.amap{background:#f0f3f7;border-color:#d7e0ea;color:#455d78}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
-.actions select,.actions button{border:1px solid var(--line);background:#fffaf6;color:#88776d;border-radius:20px;padding:8px 12px;font-size:12px;cursor:pointer}
+.actions select,.actions button{border:1px solid var(--line);background:#fffaf6;color:#88776d;border-radius:20px;padding:9px 14px;font-size:14px;cursor:pointer}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:#fffdfa;border:1px solid var(--line);padding:7px;border-radius:5px}
 .card img{width:100%;height:145px;object-fit:cover;display:block;filter:saturate(.75)}
-.card b{display:block;font:italic 17px Georgia;margin:9px 5px 3px}
-.card small{display:block;color:var(--muted);font-size:11px;margin:0 5px 7px}
+.card b{display:block;font:italic 18px Georgia;margin:9px 5px 3px}
+.card small{display:block;color:var(--muted);font-size:13px;margin:0 5px 7px}
 .mapDayCard{background:#fffdfa;border:1px solid var(--line);border-radius:6px;padding:15px;margin-bottom:14px}
 .mapDayHead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
-.mapDayHead h3{font:italic 20px Georgia;margin:0}
-.mapDayHead small{font-size:11px;color:var(--muted)}
+.mapDayHead h3{font:italic 21px Georgia;margin:0}
+.mapDayHead small{font-size:13px;color:var(--muted)}
 .mapLandmark{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dotted #ebe2dc}
 .mapLandmark:last-child{border-bottom:0;padding-bottom:2px}
-.mapLandmarkInfo b{font-size:13px;font-weight:500;display:block}
-.mapLandmarkInfo small{font-size:11px;color:var(--muted)}
+.mapLandmarkInfo b{font-size:15px;font-weight:500;display:block}
+.mapLandmarkInfo small{font-size:13px;color:var(--muted)}
 .mapLandmarkBtns{display:flex;gap:6px;flex-shrink:0}
-.mapTip{font-size:11px;color:var(--muted);background:#f3ece6;padding:10px 13px;border-radius:5px;margin-bottom:16px;line-height:1.6}
+.mapTip{font-size:13px;color:var(--muted);background:#f3ece6;padding:10px 13px;border-radius:5px;margin-bottom:16px;line-height:1.6}
 .memo{background:#f0e8e3;border:1px solid #e6d9d1;padding:15px;margin-top:22px}
 .memo h3{font:italic 20px Georgia;margin:0 0 10px}
-.memo label{display:block;font-size:13px;padding:6px 0}
+.memo label{display:block;font-size:15px;padding:6px 0}
 .memo input{accent-color:#b98586;margin-right:8px}
 footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 10px}
 .cat{position:fixed;right:15px;bottom:18px;width:58px;height:58px;border-radius:50%;background:#eee1dc;border:1px solid #d9c8c1;display:grid;place-items:center;font-size:27px;box-shadow:0 5px 20px #5b40301c;z-index:5;cursor:pointer}
 @media(min-width:650px){.wrap{padding-left:28px;padding-right:28px}.hero{min-height:410px}.card img{height:210px}}
-@media(max-width:480px){.placeMapBar{margin-left:0}}
+@media(max-width:480px){.placeMapBar{margin-left:0}.placeMain{grid-template-columns:46px 68px 1fr auto;gap:8px}.placePhoto{width:68px;height:64px}.placeActions{flex-direction:column;gap:5px}.miniBtn{padding:4px 8px}}
 </style>
 </head>
 <body>
@@ -85,6 +92,7 @@ footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 1
   </div>
 
   <section id="plan">
+    <div class="dayTabs" id="dayTabs"></div>
     <div id="daysContainer"></div>
     <div class="actions">
       <select id="daySelect" aria-label="选择日期"></select>
@@ -128,51 +136,102 @@ footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 1
 <button type="button" class="cat" onclick="this.textContent=this.textContent==='🐈'?'🦌':'🐈'">🐈</button>
 
 <script>
-var STORAGE_KEY = 'seoulSoftlyPlanV5';
+var STORAGE_KEY = 'seoulSoftlyPlanV7';
+var PREV_STORAGE_KEY = 'seoulSoftlyPlanV6';
 var MEMO_KEY = 'seoulSoftlyMemoV3';
 
 var DEFAULT_DAYS = [
   {
     title: '01 / Arrival',
     date: 'THU · 01.29',
-    note: '抵达首尔 · 放慢一点开始',
+    note: 'Olive Young · 明洞 · 滑冰',
     places: [
-      { time: '17:50', name: '抵达首尔机场', note: '机场 → 首尔站附近酒店', query: 'Incheon International Airport', cnQuery: '仁川国际机场' },
-      { time: '晚上', name: '24号旅馆首尔站店', note: '入住、整理行李、附近简单吃饭', query: '24 Guesthouse Seoul Station', cnQuery: '24 Guesthouse Seoul Station 首尔站' },
-      { time: '可选', name: '明洞夜逛', note: '如果抵达后还有精神，再去逛一会儿', query: 'Myeongdong Seoul', cnQuery: '韩国首尔明洞' }
+      { time: '白天', name: 'Olive Young 逛街', note: '化妆品、面膜慢慢挑', query: 'Olive Young Myeongdong', cnQuery: '韩国首尔明洞 Olive Young' },
+      { time: '白天', name: '逛街吃饭', note: '', query: 'Myeongdong Seoul', cnQuery: '韩国首尔明洞' },
+      { time: '晚上', name: '明洞吃饭', note: '', query: 'Myeongdong Seoul', cnQuery: '韩国首尔明洞' },
+      { time: '晚上', name: '首尔市厅滑冰场', note: '1000韩元/人，含冰鞋头盔；自带手套帽子围巾', query: 'Seoul Plaza Ice Rink', cnQuery: '韩国首尔市厅滑冰场' }
     ]
   },
   {
-    title: '02 / Old Seoul',
+    title: '02 / West side',
     date: 'FRI · 01.30',
-    note: '韩屋、老街与漂亮咖啡馆',
+    note: '梨大 · 狎鸥亭 · 梨泰院日落',
     places: [
-      { time: '上午', name: '景福宫', note: '传统建筑与冬日庭院', query: 'Gyeongbokgung Palace', cnQuery: '韩国首尔景福宫' },
-      { time: '中午', name: '北村韩屋村', note: '慢慢散步，注意居民区安静规定', query: 'Bukchon Hanok Village', cnQuery: '韩国首尔北村韩屋村' },
-      { time: '下午', name: '仁寺洞 · 益善洞', note: '小店、甜品与咖啡馆', query: 'Ikseon-dong Seoul', cnQuery: '韩国首尔益善洞' }
+      { time: '上午', name: '梨大', note: '', query: 'Ewha Womans University', cnQuery: '韩国首尔梨花女子大学' },
+      { time: '中午', name: '狎鸥亭', note: '', query: 'Apgujeong Seoul', cnQuery: '韩国首尔狎鸥亭' },
+      { time: '下午', name: '咖啡厅', note: '找一家漂亮的坐坐', query: 'Cafe Apgujeong Seoul', cnQuery: '韩国首尔狎鸥亭 咖啡厅' },
+      { time: '傍晚', name: '梨泰院看日落', note: '', query: 'Itaewon Seoul', cnQuery: '韩国首尔梨泰院' },
+      { time: '晚上', name: '待定', note: '', query: '', cnQuery: '' }
     ]
   },
   {
-    title: '03 / Soft pink day',
+    title: '03 / Old Seoul',
     date: 'SAT · 01.31',
-    note: '江南散步 · 拍贴 · 汉江夜景',
+    note: '景福宫 · 南山 · 汉江',
     places: [
-      { time: '上午', name: '狎鸥亭 / 新沙洞', note: '街区逛店、买护肤和彩妆', query: 'Apgujeong Seoul', cnQuery: '韩国首尔狎鸥亭' },
-      { time: '下午', name: '人生四宫格拍贴', note: '沿街选择喜欢的拍贴店', query: 'Photo booth Apgujeong', cnQuery: '韩国首尔狎鸥亭 拍贴' },
-      { time: '傍晚', name: '盘浦汉江公园', note: '根据天气和体感决定是否前往', query: 'Banpo Hangang Park', cnQuery: '韩国首尔盘浦汉江公园' }
+      { time: '上午', name: '景福宫', note: '', query: 'Gyeongbokgung Palace', cnQuery: '韩国首尔景福宫' },
+      { time: '中午', name: '南山公园', note: '首尔塔能上就去，上不了就算', query: 'Namsan Park Seoul', cnQuery: '韩国首尔南山公园' },
+      { time: '下午', name: '逛街', note: '', query: 'Myeongdong Seoul', cnQuery: '韩国首尔明洞' },
+      { time: '傍晚', name: '汉江', note: '', query: 'Banpo Hangang Park', cnQuery: '韩国首尔盘浦汉江公园' },
+      { time: '晚上', name: '人生四宫格', note: '', query: 'Photo booth Seoul', cnQuery: '韩国首尔 拍贴' }
     ]
   },
   {
     title: '04 / Last pages',
     date: 'SUN · 02.01',
-    note: '首尔最后一天 · 深夜前往机场',
+    note: '圣水 · 首尔林 · 深夜去机场',
     places: [
-      { time: '上午', name: '南山公园 / 首尔塔周边', note: '城市风景与散步', query: 'N Seoul Tower', cnQuery: '韩国首尔塔' },
-      { time: '下午', name: '梨泰院', note: '街区闲逛、吃晚餐', query: 'Itaewon Seoul', cnQuery: '韩国首尔梨泰院' },
-      { time: '夜间', name: '回酒店取行李 → 机场', note: '请按航班时间预留充足交通时间', query: 'Seoul Station', cnQuery: '韩国首尔站' }
+      { time: '上午', name: '圣水', note: '', query: 'Seongsu Seoul', cnQuery: '韩国首尔圣水洞' },
+      { time: '中午', name: '首尔林', note: '', query: 'Seoul Forest', cnQuery: '韩国首尔林' },
+      { time: '下午', name: '打卡', note: '', query: 'Seongsu Seoul', cnQuery: '韩国首尔圣水洞' },
+      { time: '晚上', name: '收拾 · 吃饭 · 逛', note: '', query: 'Seoul Station', cnQuery: '韩国首尔站' },
+      { time: '23:00', name: '去机场', note: '约十一点左右出发', query: 'Incheon International Airport', cnQuery: '仁川国际机场' }
     ]
   }
 ];
+
+
+// 地点照片：按关键词自动匹配（中/韩/英），新增地点不用填链接也会自动出图
+var PLACE_IMAGES = [
+  { keys: ['olive young','oliveyoung','올리브영','欧利芙洋'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/OliveYoung_store.png?width=800' },
+  { keys: ['滑冰','市厅','서울광장','스케이트','ice rink','seoul plaza'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Seoul_city_hall_plaza_ice-rink.jpg?width=800' },
+  { keys: ['梨大','梨花','이화','ewha'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ewha_Campus_Complex.jpg?width=800' },
+  { keys: ['狎鸥亭','압구정','apgujeong'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Apgujeong_station_7487.jpg?width=800' },
+  { keys: ['梨泰院','이태원','itaewon'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/20231103_-_Itaewon_-_3.jpg?width=800' },
+  { keys: ['景福宫','경복궁','gyeongbokgung'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Gyeongbokgung%28palace%29_Geunjeongjeon%28hall%29.jpg?width=800' },
+  { keys: ['首尔塔','n首尔塔','남산타워','n서울타워','seoul tower','namsan tower'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/N_Seoul_Tower_%2813952097192%29.jpg?width=800' },
+  { keys: ['南山','남산','namsan'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/N-Seoul-Tower_and_Namsan_Park_%2826876783888%29.jpg?width=800' },
+  { keys: ['汉江','한강','hangang','han river'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Yeouido_Han_River_Seoul_Bamseom_Pixabay_1602524.jpg?width=800' },
+  { keys: ['四宫格','拍贴','人生四格','포토부스','네컷','photo booth','photobooth'], src: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800&q=80&auto=format&fit=crop' },
+  { keys: ['首尔林','서울숲','seoul forest'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/SeoulForest.jpg?width=800' },
+  { keys: ['圣水','성수','seongsu'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Seongsu-dong_20220521.jpg?width=800' },
+  { keys: ['机场','仁川','인천공항','공항','airport','incheon'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/ICN_T1_Terminal.jpg?width=800' },
+  { keys: ['明洞','명동','myeongdong'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Crowd_at_Myeongdong%2C_Seoul.jpg?width=800' },
+  { keys: ['弘大','홍대','hongdae'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hongdae_Street.jpg?width=800' },
+  { keys: ['北村','북촌','bukchon','韩屋','한옥'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bukchon_Hanok_Village_01.jpg?width=800' },
+  { keys: ['大创','다이소','daiso'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Daiso_Myeongdong%2C_Seoul.jpg?width=800' },
+  { keys: ['江南','강남','gangnam'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Teheran-ro_Yeongdong-daero_crossing_7.jpg?width=800' },
+  { keys: ['咖啡','카페','cafe','coffee','甜点','蛋糕'], src: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80&auto=format&fit=crop' },
+  { keys: ['购物','逛街','免税','쇼핑','면세','shopping','买手','化妆品','面膜'], src: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=800&q=80&auto=format&fit=crop' },
+  { keys: ['吃饭','餐厅','美食','烤肉','맛집','식당','restaurant','food'], src: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80&auto=format&fit=crop' },
+  { keys: ['公园','공원','park','森林','숲'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/SeoulForest.jpg?width=800' },
+  { keys: ['宫','궁','palace'], src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Gyeongbokgung%28palace%29_Geunjeongjeon%28hall%29.jpg?width=800' }
+];
+var FALLBACK_IMAGE = 'https://commons.wikimedia.org/wiki/Special:FilePath/Seoul_Night_Skyline_2022.jpg?width=800';
+
+function placeImageFor(place) {
+  place = place || {};
+  var custom = place.image || place.img || place.photo || '';
+  if (custom) return custom;
+  var hay = [place.name, place.note, place.query, place.cnQuery].join(' ').toLowerCase();
+  for (var i = 0; i < PLACE_IMAGES.length; i++) {
+    var keys = PLACE_IMAGES[i].keys;
+    for (var j = 0; j < keys.length; j++) {
+      if (hay.indexOf(keys[j].toLowerCase()) !== -1) return PLACE_IMAGES[i].src;
+    }
+  }
+  return FALLBACK_IMAGE;
+}
 
 function naverUrl(q) {
   var s = String(q || '').trim();
@@ -231,7 +290,22 @@ function createPlaceEl(place) {
 
   actions.appendChild(locBtn);
   actions.appendChild(del);
+
+  var photoWrap = document.createElement('div');
+  photoWrap.className = 'placePhoto';
+  var photo = document.createElement('img');
+  photo.loading = 'lazy';
+  photo.alt = place.name || '首尔';
+  photo.onerror = function () { photo.style.display = 'none'; };
+  photo.onload = function () { photo.style.display = 'block'; };
+  if (place.image || place.img || place.photo) {
+    row.dataset.image = place.image || place.img || place.photo;
+  }
+  photo.src = placeImageFor(place);
+  photoWrap.appendChild(photo);
+
   main.appendChild(time);
+  main.appendChild(photoWrap);
   main.appendChild(info);
   main.appendChild(actions);
 
@@ -255,6 +329,11 @@ function createPlaceEl(place) {
   title.oninput = function () {
     nA.href = naverUrl(title.value);
     aA.href = amapUrl(title.value ? '韩国首尔 ' + title.value : '');
+    if (!row.dataset.image) {
+      var next = placeImageFor({ name: title.value, note: note.value });
+      if (photo.getAttribute('src') !== next) photo.src = next;
+      photo.alt = title.value || '首尔';
+    }
   };
 
   bar.appendChild(nA);
@@ -264,11 +343,26 @@ function createPlaceEl(place) {
   return row;
 }
 
+function showDay(idx) {
+  var secs = document.querySelectorAll('#plan .day');
+  var btns = document.querySelectorAll('#dayTabs button');
+  for (var i = 0; i < secs.length; i++) {
+    secs[i].classList.toggle('active', i === idx);
+  }
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].classList.toggle('active', j === idx);
+  }
+  var select = document.getElementById('daySelect');
+  if (select) select.value = String(idx);
+}
+
 function renderDays(days) {
   var container = document.getElementById('daysContainer');
   var select = document.getElementById('daySelect');
+  var dayTabs = document.getElementById('dayTabs');
   container.innerHTML = '';
   select.innerHTML = '';
+  dayTabs.innerHTML = '';
 
   for (var i = 0; i < days.length; i++) {
     var day = days[i];
@@ -304,9 +398,21 @@ function renderDays(days) {
     opt.value = i;
     opt.textContent = day.title + '（' + day.date + '）';
     select.appendChild(opt);
+
+    var tab = document.createElement('button');
+    tab.type = 'button';
+    var parts = String(day.date || '').split('·');
+    var b = document.createElement('b');
+    b.textContent = (parts[1] || day.date || '').trim().replace(/^0/, '').replace('.0', '.');
+    tab.appendChild(b);
+    tab.appendChild(document.createTextNode((parts[0] || '').trim()));
+    (function (idx) {
+      tab.onclick = function () { showDay(idx); };
+    })(i);
+    dayTabs.appendChild(tab);
   }
   if (days.length > 0) {
-    select.value = String(days.length - 1);
+    showDay(0);
   }
 }
 
@@ -324,7 +430,8 @@ function collectPlan() {
         name: row.querySelector('.titleInput').value,
         note: row.querySelector('.noteInput').value,
         naverHref: row.querySelector('.mapChip.naver').href,
-        amapHref: row.querySelector('.mapChip.amap').href
+        amapHref: row.querySelector('.mapChip.amap').href,
+        image: row.dataset.image || ''
       });
     }
     out.push({
@@ -364,7 +471,7 @@ function renderMapSummary() {
 
     if (valid.length === 0) {
       var empty = document.createElement('p');
-      empty.style.cssText = 'font-size:12px;color:#92877f;margin:6px 0 0';
+      empty.style.cssText = 'font-size:14px;color:#92877f;margin:6px 0 0';
       empty.textContent = '这一天暂时还没有添加地点';
       card.appendChild(empty);
     } else {
@@ -432,6 +539,7 @@ function addPlace() {
   var row = createPlaceEl({ time: '待定', name: '', note: '' });
   row.classList.add('open');
   day.querySelector('.places').appendChild(row);
+  showDay(idx);
 }
 
 function savePlan() {
@@ -465,6 +573,10 @@ function initMemo() {
   var saved = null;
   try {
     saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!Array.isArray(saved) || saved.length === 0) {
+      // 旧版 V6 数据迁过来，不丢她改过的内容；图片按地点名自动补
+      saved = JSON.parse(localStorage.getItem(PREV_STORAGE_KEY));
+    }
   } catch (e) {}
   if (Array.isArray(saved) && saved.length > 0) {
     renderDays(saved);
