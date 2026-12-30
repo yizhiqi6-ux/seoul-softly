@@ -69,7 +69,9 @@ a{color:inherit}
 .mapLandmarkInfo small{font-size:13px;color:var(--muted)}
 .mapLandmarkBtns{display:flex;gap:6px;flex-shrink:0}
 .routeMap{position:relative;height:380px;border-radius:12px;overflow:hidden;background:#eef0ea;border:1px solid var(--line);margin-bottom:12px}
-.routeMap canvas{display:block;width:100%;height:100%}
+.routeMap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.routeMap canvas:active{cursor:grabbing}
+.mapExpandBtn{position:absolute;right:10px;top:10px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,253,250,.94);color:#6d5350;font-size:19px;cursor:pointer;box-shadow:0 2px 10px #5b403026;display:grid;place-items:center}
+.routeMap.expanded{position:fixed;inset:0;height:auto!important;z-index:80;border-radius:0;margin:0;border:0}
 .mapAttrib{position:absolute;right:0;bottom:0;font-size:9px;background:rgba(255,253,250,.75);color:#a69a90;padding:1px 5px;z-index:3}
 .mapAttrib a{color:#a69a90;text-decoration:none}
 .mapPinLabel{position:absolute;transform:translate(-50%,-130%);background:#fffdfaf2;border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap;z-index:4;pointer-events:none;box-shadow:0 2px 8px #5b403022}
@@ -770,12 +772,23 @@ function initRouteMap(mapEl, pts, dayIdx) {
   label.className = 'mapPinLabel'; label.style.display = 'none';
   mapEl.appendChild(label);
   var active = -1, markerPx = [];
+  var state = { lat: view.lat, lng: view.lng, zoom: view.zoom, fitted: false };
+  var expandBtn = document.createElement('button');
+  expandBtn.type = 'button'; expandBtn.className = 'mapExpandBtn';
+  expandBtn.textContent = '⛶'; expandBtn.title = '放大地图'; expandBtn.setAttribute('aria-label','放大地图');
+  mapEl.appendChild(expandBtn);
+  expandBtn.addEventListener('click', function () {
+    var on = mapEl.classList.toggle('expanded');
+    expandBtn.textContent = on ? '✕' : '⛶';
+    document.body.style.overflow = on ? 'hidden' : '';
+    setTimeout(draw, 60); setTimeout(draw, 300);
+  });
 
   function draw() {
     if (token !== routeMapToken || !canvas.isConnected) return;
     var w = mapEl.clientWidth || 360;
     var h = mapEl.clientHeight || 380;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -784,26 +797,32 @@ function initRouteMap(mapEl, pts, dayIdx) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#eef0ea';
     ctx.fillRect(0, 0, w, h);
-    // 手机窄屏时（如 2.1 圣水到机场跨度大）自动降一级缩放，保证标记都在画布内
-    var zoom = view.zoom;
-    while (zoom > 9) {
-      var cc = projectPx(view.lat, view.lng, zoom);
-      var fits = pts.every(function (pt) {
-        var pp = projectPx(pt.c.lat, pt.c.lng, zoom);
-        return Math.abs(pp.x - cc.x) <= w / 2 - 18 && Math.abs(pp.y - cc.y) <= h / 2 - 18;
-      });
-      if (fits) break;
-      zoom--;
+    if (!state.fitted) { // 首次：窄屏自动降缩放保证标记在框内，之后由手势控制
+      while (state.zoom > 9) {
+        var cc = projectPx(state.lat, state.lng, state.zoom);
+        var fits = pts.every(function (pt) {
+          var pp = projectPx(pt.c.lat, pt.c.lng, state.zoom);
+          return Math.abs(pp.x - cc.x) <= w / 2 - 18 && Math.abs(pp.y - cc.y) <= h / 2 - 18;
+        });
+        if (fits) break;
+        state.zoom--;
+      }
+      state.fitted = true;
     }
-    var center = projectPx(view.lat, view.lng, zoom);
+    var zoom = state.zoom;
+    var center = projectPx(state.lat, state.lng, zoom);
     var originX = center.x - w / 2, originY = center.y - h / 2;
-    // 瓦片网格铺满
-    var tx0 = Math.floor(originX / 256), tx1 = Math.floor((originX + w - 1) / 256);
-    var ty0 = Math.floor(originY / 256), ty1 = Math.floor((originY + h - 1) / 256);
+    // 高清屏用高一级瓦片缩小绘制（@2x 效果），更清晰
+    var tileZoom = Math.max(3, Math.min(18, Math.round(zoom) + (dpr > 1.25 ? 1 : 0)));
+    var tileScale = Math.pow(2, zoom - tileZoom); // 每瓦片屏幕像素 = 256*tileScale
+    var rOriginX = originX / tileScale, rOriginY = originY / tileScale;
+    var tilePx = 256 * tileScale;
+    var tx0 = Math.floor(rOriginX / 256), tx1 = Math.floor((rOriginX + w / tileScale - 1) / 256);
+    var ty0 = Math.floor(rOriginY / 256), ty1 = Math.floor((rOriginY + h / tileScale - 1) / 256);
     for (var tx = tx0; tx <= tx1; tx++) {
       for (var ty = ty0; ty <= ty1; ty++) {
-        var img = tileImage(zoom, tx, ty, draw);
-        if (img) ctx.drawImage(img, Math.round(tx * 256 - originX), Math.round(ty * 256 - originY), 256, 256);
+        var img = tileImage(tileZoom, tx, ty, draw);
+        if (img) ctx.drawImage(img, (tx * 256 - rOriginX) * tileScale, (ty * 256 - rOriginY) * tileScale, tilePx + 0.5, tilePx + 0.5);
       }
     }
     // 标记像素位置（同坐标错开一点，免得叠死）
@@ -849,6 +868,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
     });
   }
   canvas.addEventListener('click', function (ev) {
+    if (dragMoved > 8) return; // 刚拖动完不算点击
     var rect = canvas.getBoundingClientRect();
     var cx = ev.clientX - rect.left, cy = ev.clientY - rect.top;
     var best = -1, bestD = 30;
@@ -867,6 +887,74 @@ function initRouteMap(mapEl, pts, dayIdx) {
       active = -1; label.style.display = 'none';
     }
     draw();
+  });
+  // 手势：拖动平移 / 双指捏合 / 滚轮 / 双击放大
+  function unproject(px, py) { // 屏幕坐标 -> 经纬度
+    var w2 = mapEl.clientWidth || 360, h2 = mapEl.clientHeight || 380;
+    var c = projectPx(state.lat, state.lng, state.zoom);
+    var size = 256 * Math.pow(2, state.zoom);
+    var wx = c.x - w2 / 2 + px, wy = c.y - h2 / 2 + py;
+    var lng = wx / size * 360 - 180;
+    var n = Math.PI - 2 * Math.PI * wy / size;
+    var lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return { lat: lat, lng: lng };
+  }
+  function zoomAt(px, py, newZoom) {
+    newZoom = Math.max(9, Math.min(17, newZoom));
+    if (Math.abs(newZoom - state.zoom) < 0.001) return;
+    var anchor = unproject(px, py);
+    state.zoom = newZoom;
+    var w2 = mapEl.clientWidth || 360, h2 = mapEl.clientHeight || 380;
+    var ap = projectPx(anchor.lat, anchor.lng, state.zoom);
+    var cx = ap.x - (px - w2 / 2), cy = ap.y - (py - h2 / 2);
+    var size = 256 * Math.pow(2, state.zoom);
+    state.lng = cx / size * 360 - 180;
+    var n = Math.PI - 2 * Math.PI * cy / size;
+    state.lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    label.style.display = 'none';
+    draw();
+  }
+  function panBy(dx, dy) {
+    var c = unproject((mapEl.clientWidth || 360) / 2 - dx, (mapEl.clientHeight || 380) / 2 - dy);
+    state.lat = c.lat; state.lng = c.lng;
+    label.style.display = 'none';
+    draw();
+  }
+  var pointers = {}, dragMoved = 0, lastPinch = 0, lastTap = 0;
+  canvas.addEventListener('pointerdown', function (ev) {
+    canvas.setPointerCapture(ev.pointerId);
+    pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    dragMoved = 0; lastPinch = 0;
+  });
+  canvas.addEventListener('pointermove', function (ev) {
+    var prev = pointers[ev.pointerId];
+    if (!prev) return;
+    var dx = ev.clientX - prev.x, dy = ev.clientY - prev.y;
+    pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var dist = Math.hypot(a.x - b.x, a.y - b.y);
+      var rect = canvas.getBoundingClientRect();
+      var mx = (a.x + b.x) / 2 - rect.left, my = (a.y + b.y) / 2 - rect.top;
+      if (lastPinch > 0 && dist > 0) zoomAt(mx, my, state.zoom + Math.log2(dist / lastPinch));
+      lastPinch = dist; dragMoved += Math.abs(dx) + Math.abs(dy);
+    } else if (ids.length === 1) {
+      dragMoved += Math.abs(dx) + Math.abs(dy);
+      if (dragMoved > 4) panBy(dx, dy);
+    }
+  });
+  function endPointer(ev) { delete pointers[ev.pointerId]; lastPinch = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (ev) {
+    ev.preventDefault();
+    var rect = canvas.getBoundingClientRect();
+    zoomAt(ev.clientX - rect.left, ev.clientY - rect.top, state.zoom + (ev.deltaY < 0 ? 0.6 : -0.6));
+  }, { passive: false });
+  canvas.addEventListener('dblclick', function (ev) {
+    var rect = canvas.getBoundingClientRect();
+    zoomAt(ev.clientX - rect.left, ev.clientY - rect.top, state.zoom + 1);
   });
   draw();
   // 容器尺寸稳定后再画一次（切 tab 后宽度才准），只重画不改视野
