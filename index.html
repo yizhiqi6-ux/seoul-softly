@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f8f4f0"><title>SEOUL, softly — 我的首尔手帐</title>
+<meta name="theme-color" content="#f8f4f0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>SEOUL, softly — 我的首尔手帐</title>
 <style>
 :root{--paper:#faf7f2;--ink:#433b37;--rose:#c98f91;--sage:#9ba58d;--line:#e7ddd6;--muted:#92877f}
 *{box-sizing:border-box}
@@ -67,8 +69,16 @@ a{color:inherit}
 .mapLandmarkInfo b{font-size:15px;font-weight:500;display:block}
 .mapLandmarkInfo small{font-size:13px;color:var(--muted)}
 .mapLandmarkBtns{display:flex;gap:6px;flex-shrink:0}
-.routeMap{position:relative;height:360px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#f3efe4,#e9efe2 55%,#e7eef0);border:1px solid var(--line);margin-bottom:12px}
-.routeMap svg{position:absolute;inset:0;width:100%;height:100%}
+.routeMap{position:relative;height:380px;z-index:0;font-family:inherit}
+.routeMap.leaflet-container{font:inherit;background:#eef0ea}
+.routeMap .leaflet-control-attribution{font-size:9px;background:rgba(255,253,250,.75);color:#a69a90;padding:1px 5px}
+.routeMap .leaflet-control-attribution a{color:#a69a90}
+.mapNumPin{background:transparent;border:0}
+.mapNumPin i{display:grid;place-items:center;width:28px;height:28px;border-radius:50% 50% 50% 4px;rotate:-45deg;background:#c98f91;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px #5b403055;font:600 13px/1 sans-serif;font-style:normal}
+.mapNumPin i b{rotate:45deg;font-weight:600}
+.routeMap .leaflet-popup-content{font-size:14px;line-height:1.5;margin:10px 14px}
+.routeMapOld{position:relative;height:380px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#f3efe4,#e9efe2 55%,#e7eef0);border:1px solid var(--line);margin-bottom:12px}
+.routeMapOld svg{position:absolute;inset:0;width:100%;height:100%}
 .mapPin{position:absolute;transform:translate(-50%,-100%);width:28px;height:28px;border-radius:50% 50% 50% 4px;rotate:-45deg;background:#c98f91;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px #5b403033;cursor:pointer;font-size:13px;padding:0;z-index:2}
 .mapPin span{display:block;rotate:45deg}
 .mapPin.active{background:#7d9b76}
@@ -120,7 +130,7 @@ footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 1
 
   <section id="map" hidden>
     <div class="intro"><h2>route by day</h2><span>NAVER MAP</span></div>
-    <div class="mapTip">点日期看那天全部地点，点标记看地点名；下方按钮在 Naver Map 打开当天路线。</div><div class="dayTabs" id="mapDayTabs"></div>
+    <div class="mapTip">点日期看那天全部地点和大致路线走向，地图可缩放拖动、点标记看地点名；下方按钮在 Naver Map 打开当天地铁路线。</div><div class="dayTabs" id="mapDayTabs"></div>
     <div id="mapSummary"></div>
   </section>
 
@@ -142,10 +152,12 @@ footer{text-align:center;color:#a69a90;font:italic 12px Georgia;padding:30px 0 1
 </main>
 <button type="button" class="cat" onclick="this.textContent=this.textContent==='🐈'?'🦌':'🐈'">🐈</button>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var STORAGE_KEY = 'seoulSoftlyPlanV9';
-var PREV_STORAGE_KEY = 'seoulSoftlyPlanV8';
-var PREV2_STORAGE_KEY = 'seoulSoftlyPlanV7';
+var STORAGE_KEY = 'seoulSoftlyPlanV10';
+var PREV_STORAGE_KEY = 'seoulSoftlyPlanV9';
+var PREV2_STORAGE_KEY = 'seoulSoftlyPlanV8';
+var PREV3_STORAGE_KEY = 'seoulSoftlyPlanV7';
 var MEMO_KEY = 'seoulSoftlyMemoV3';
 
 var DEFAULT_DAYS = [
@@ -583,9 +595,9 @@ function routePoints(places) {
   });
   return pts;
 }
-// 网页版 directions 没有公开的多途经步行 URL 格式（拼的链接会落到 대중교통 且丢经由地），
-// 改用官方 App URL Scheme：nmap://route/walk，支持 slat/slng/sname、v1~v5 经由地、dlat/dlng/dname，
-// appname 必填（移动网页填本站网址）。见 NAVER Cloud 官方 URL Scheme 文档。
+// 她一般坐地铁：用官方 App URL Scheme 公共交通路线 nmap://route/public，
+// 支持 slat/slng/sname、v1~v5 经由地、dlat/dlng/dname，appname 必填（移动网页填本站网址）。
+// 见 NAVER Cloud 官方 URL Scheme 文档（guide.ncloud-docs.com/docs/maps-url-scheme）。
 function naverRouteUrl(places) {
   var pts = routePoints(places);
   if (pts.length === 0) return 'https://map.naver.com/';
@@ -599,9 +611,9 @@ function naverRouteUrl(places) {
   });
   q += '&dlat=' + d.c.lat + '&dlng=' + d.c.lng + '&dname=' + encodeURIComponent(d.name);
   q += '&appname=' + encodeURIComponent('https://yizhiqi6-ux.github.io/seoul-softly/');
-  return 'nmap://route/walk?' + q;
+  return 'nmap://route/public?' + q;
 }
-// 网页兜底（没装 App / 电脑打开）：进 Naver 网页 길찾기，手动选 도보
+// 网页兜底（没装 App / 电脑打开）：进 Naver 网页 길찾기，手动选 대중교통
 function naverWebRouteUrl(places) {
   var pts = routePoints(places);
   if (pts.length === 0) return 'https://map.naver.com/';
@@ -609,11 +621,115 @@ function naverWebRouteUrl(places) {
   return 'https://map.naver.com/p/directions';
 }
 
+
+var routeLeafletMap = null;
+function destroyRouteMap() {
+  if (routeLeafletMap) { try { routeLeafletMap.remove(); } catch (e) {} routeLeafletMap = null; }
+}
+// 真实地图底图：街道瓦片 + 编号标记 + 连线看大致走向，可缩放拖动
+function initRouteMap(mapEl, pts) {
+  if (!pts.length || !window.L) return false;
+  try {
+    var map = L.map(mapEl, { scrollWheelZoom: true, attributionControl: true });
+    routeLeafletMap = map;
+    map.attributionControl.setPrefix(false);
+    var tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd', maxZoom: 20,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    });
+    var tileErrors = 0, swapped = false;
+    tiles.on('tileerror', function () {
+      if (!swapped && ++tileErrors >= 4) {
+        swapped = true;
+        map.removeLayer(tiles);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+      }
+    });
+    tiles.addTo(map);
+    // 同坐标地点错开一点，免得标记叠死
+    var seen = {}, latlngs = [];
+    pts.forEach(function (pt) {
+      var key = pt.c.lat + ',' + pt.c.lng;
+      var dup = seen[key] || 0; seen[key] = dup + 1;
+      var ll = [pt.c.lat + dup * 0.0007, pt.c.lng + dup * 0.0007];
+      latlngs.push(ll);
+      var icon = L.divIcon({
+        className: 'mapNumPin', iconSize: [28, 28], iconAnchor: [14, 26], popupAnchor: [0, -24],
+        html: '<i><b>' + pt.n + '</b></i>'
+      });
+      var label = pt.n + '. ' + pt.pl.name + (pt.pl.time ? '<br>' + pt.pl.time : '') + (pt.pl.note ? '<br>' + pt.pl.note : '');
+      L.marker(ll, { icon: icon, title: pt.pl.name }).addTo(map).bindPopup(label);
+    });
+    if (latlngs.length > 1) {
+      L.polyline(latlngs, { color: '#ffffff', weight: 7, opacity: 0.85 }).addTo(map);
+      L.polyline(latlngs, { color: '#c98f91', weight: 3.5, opacity: 0.95, dashArray: '7 6' }).addTo(map);
+      map.fitBounds(L.latLngBounds(latlngs), { padding: [34, 34] });
+    } else {
+      map.setView(latlngs[0], 14);
+    }
+    setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 60);
+    return true;
+  } catch (e) {
+    destroyRouteMap();
+    return false;
+  }
+}
+// 地图库加载失败时的示意兜底（下方地点列表照常保留）
+function drawFallbackMap(mapEl, pts) {
+  mapEl.className = 'routeMap routeMapOld';
+  if (!pts.length) {
+    mapEl.innerHTML = '<p style="padding:20px;color:#92877f;font-size:14px">这一天还没有能定位的地点</p>';
+    return;
+  }
+  var lats = pts.map(function (p) { return p.c.lat; }), lngs = pts.map(function (p) { return p.c.lng; });
+  var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+  var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+  var padLat = Math.max((maxLat - minLat) * 0.18, 0.004), padLng = Math.max((maxLng - minLng) * 0.18, 0.005);
+  minLat -= padLat; maxLat += padLat; minLng -= padLng; maxLng += padLng;
+  function X(lng) { return ((lng - minLng) / (maxLng - minLng) * 100); }
+  function Y(lat) { return (100 - (lat - minLat) / (maxLat - minLat) * 100); }
+  var svg = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'
+    + '<g stroke="#ffffff" stroke-width="0.7" opacity="0.7">'
+    + [20,40,60,80].map(function (v) { return '<line x1="' + v + '" y1="0" x2="' + v + '" y2="100"/><line x1="0" y1="' + v + '" x2="100" y2="' + v + '"/>'; }).join('')
+    + '</g>';
+  if (pts.length > 1) {
+    svg += '<polyline fill="none" stroke="#c98f91" stroke-width="1.6" stroke-dasharray="3 2" points="'
+      + pts.map(function (p) { return X(p.c.lng).toFixed(2) + ',' + Y(p.c.lat).toFixed(2); }).join(' ') + '"/>';
+  }
+  svg += '</svg>';
+  mapEl.innerHTML = svg;
+  var seen = {};
+  pts.forEach(function (pt) {
+    var key = pt.c.lat + ',' + pt.c.lng;
+    var dup = seen[key] || 0; seen[key] = dup + 1;
+    var pin = document.createElement('button');
+    pin.type = 'button'; pin.className = 'mapPin';
+    pin.style.left = 'calc(' + X(pt.c.lng) + '% + ' + (dup * 16) + 'px)';
+    pin.style.top = Y(pt.c.lat) + '%';
+    pin.innerHTML = '<span>' + pt.n + '</span>';
+    pin.title = pt.pl.name;
+    pin.onclick = function () {
+      mapEl.querySelectorAll('.mapPin').forEach(function (el) { el.classList.remove('active'); });
+      pin.classList.add('active');
+      var old = mapEl.querySelector('.mapPinLabel'); if (old) old.remove();
+      var label = document.createElement('div');
+      label.className = 'mapPinLabel'; label.textContent = pt.n + '. ' + pt.pl.name;
+      label.style.left = pin.style.left; label.style.top = pin.style.top;
+      mapEl.appendChild(label);
+    };
+    mapEl.appendChild(pin);
+  });
+}
+
 var mapDayIdx = 0;
 function renderMapSummary() {
   var wrap = document.getElementById('mapSummary');
   var tabs = document.getElementById('mapDayTabs');
   var days = collectPlan();
+  destroyRouteMap();
   wrap.innerHTML = ''; tabs.innerHTML = '';
   days.forEach(function (day, i) {
     var tab = document.createElement('button');
@@ -639,54 +755,12 @@ function renderMapSummary() {
   var sm = document.createElement('small'); sm.textContent = day.date;
   head.appendChild(h3); head.appendChild(sm); card.appendChild(head);
 
-  // 内嵌地图：按经纬度投影的标记+连线，点标记看地点名
+  // 内嵌真实地图：当天全部标记+连线（initRouteMap 在卡片进 DOM 后调用）
   var mapEl = document.createElement('div');
   mapEl.className = 'routeMap';
   var pts = [];
   valid.forEach(function (pl, i) { var c = coordsFor(pl); if (c) pts.push({ pl: pl, c: c, n: i + 1 }); });
-  if (pts.length) {
-    var lats = pts.map(function (p) { return p.c.lat; }), lngs = pts.map(function (p) { return p.c.lng; });
-    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
-    var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
-    var padLat = Math.max((maxLat - minLat) * 0.18, 0.004), padLng = Math.max((maxLng - minLng) * 0.18, 0.005);
-    minLat -= padLat; maxLat += padLat; minLng -= padLng; maxLng += padLng;
-    function X(lng) { return ((lng - minLng) / (maxLng - minLng) * 100); }
-    function Y(lat) { return (100 - (lat - minLat) / (maxLat - minLat) * 100); }
-    var svg = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'
-      + '<path d="M0,72 C25,64 45,78 70,68 C85,62 95,66 100,63 L100,100 L0,100 Z" fill="#cfe0e4" opacity="0.55"/>'
-      + '<g stroke="#ffffff" stroke-width="0.7" opacity="0.7">'
-      + [20,40,60,80].map(function (v) { return '<line x1="' + v + '" y1="0" x2="' + v + '" y2="100"/><line x1="0" y1="' + v + '" x2="100" y2="' + v + '"/>'; }).join('')
-      + '</g>';
-    if (pts.length > 1) {
-      svg += '<polyline fill="none" stroke="#c98f91" stroke-width="1.6" stroke-dasharray="3 2" points="'
-        + pts.map(function (p) { return X(p.c.lng).toFixed(2) + ',' + Y(p.c.lat).toFixed(2); }).join(' ') + '"/>';
-    }
-    svg += '</svg>';
-    mapEl.innerHTML = svg;
-    var seen = {};
-    pts.forEach(function (p) {
-      var key = p.c.lat + ',' + p.c.lng;
-      var dup = seen[key] || 0; seen[key] = dup + 1;
-      var pin = document.createElement('button');
-      pin.type = 'button'; pin.className = 'mapPin';
-      pin.style.left = 'calc(' + X(p.c.lng) + '% + ' + (dup * 16) + 'px)';
-      pin.style.top = Y(p.c.lat) + '%';
-      pin.innerHTML = '<span>' + p.n + '</span>';
-      pin.title = p.pl.name;
-      pin.onclick = function () {
-        mapEl.querySelectorAll('.mapPin').forEach(function (el) { el.classList.remove('active'); });
-        pin.classList.add('active');
-        var old = mapEl.querySelector('.mapPinLabel'); if (old) old.remove();
-        var label = document.createElement('div');
-        label.className = 'mapPinLabel'; label.textContent = p.n + '. ' + p.pl.name;
-        label.style.left = pin.style.left; label.style.top = pin.style.top;
-        mapEl.appendChild(label);
-      };
-      mapEl.appendChild(pin);
-    });
-  } else {
-    mapEl.innerHTML = '<p style="padding:20px;color:#92877f;font-size:14px">这一天还没有能定位的地点</p>';
-  }
+  if (!pts.length) mapEl.innerHTML = '<p style="padding:20px;color:#92877f;font-size:14px">这一天还没有能定位的地点</p>';
   card.appendChild(mapEl);
 
   valid.forEach(function (pl, i) {
@@ -705,15 +779,18 @@ function renderMapSummary() {
     card.appendChild(item);
     // 无坐标的新增地点：地理编码兜底，拿到后重绘地图
     if (!coordsFor(pl) && pl.name !== '待定') {
+      (function (dayIdxAtCall) {
       geocodePlace(pl.name).then(function (c) {
         if (!c) return;
         pl.lat = c.lat; pl.lng = c.lng;
-        var rows = document.querySelectorAll('#plan .day')[mapDayIdx].querySelectorAll('.place');
+        var dayEl = document.querySelectorAll('#plan .day')[dayIdxAtCall];
+        var rows = dayEl ? dayEl.querySelectorAll('.place') : [];
         rows.forEach(function (row) {
           if (row.querySelector('.titleInput').value === pl.name) { row.dataset.lat = c.lat; row.dataset.lng = c.lng; }
         });
-        if (!document.getElementById('map').hidden) renderMapSummary();
+        if (!document.getElementById('map').hidden && mapDayIdx === dayIdxAtCall) renderMapSummary();
       });
+      })(mapDayIdx);
     }
   });
   if (!valid.length) {
@@ -725,14 +802,15 @@ function renderMapSummary() {
   var route = document.createElement('a');
   route.className = 'routeBtn';
   route.href = naverRouteUrl(valid);
-  route.textContent = '在 Naver Map 打开当天步行路线 ↗';
+  route.textContent = '在 Naver Map 打开当天地铁路线 ↗';
   card.appendChild(route);
   var webRoute = document.createElement('a');
   webRoute.className = 'routeWebBtn'; webRoute.target = '_blank'; webRoute.rel = 'noopener';
   webRoute.href = naverWebRouteUrl(valid);
-  webRoute.textContent = '没装 App？打开 Naver 网页版（选 도보 步行）';
+  webRoute.textContent = '没装 App？打开 Naver 网页版（选 대중교통 地铁）';
   card.appendChild(webRoute);
   wrap.appendChild(card);
+  if (pts.length && !initRouteMap(mapEl, pts)) drawFallbackMap(mapEl, pts);
 }
 
 function showTab(id, b) {
@@ -791,7 +869,7 @@ function initMemo() {
     saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!Array.isArray(saved) || saved.length === 0) {
       // 旧版 V6 数据迁过来，不丢她改过的内容；图片按地点名自动补
-      saved = JSON.parse(localStorage.getItem(PREV_STORAGE_KEY)) || JSON.parse(localStorage.getItem(PREV2_STORAGE_KEY));
+      saved = JSON.parse(localStorage.getItem(PREV_STORAGE_KEY)) || JSON.parse(localStorage.getItem(PREV2_STORAGE_KEY)) || JSON.parse(localStorage.getItem(PREV3_STORAGE_KEY));
     }
   } catch (e) {}
   if (Array.isArray(saved) && saved.length > 0) {
