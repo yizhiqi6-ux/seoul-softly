@@ -578,10 +578,13 @@ function geocodePlace(name) {
     .catch(function () { return null; });
   return geoCache[q];
 }
-// 每天都从酒店出发：地图第一个点、Naver 路线起点都是酒店（行程页不加酒店行）
+// 第一天从机场开始，后面每天从酒店出发（她纠正：行程最初从机场开始）
 var HOTEL = { name: '24号旅馆首尔站店', query: '24게스트하우스 서울역점', lat: 37.55227, lng: 126.97399 };
-function routePoints(places) {
-  var pts = [{ c: { lat: HOTEL.lat, lng: HOTEL.lng }, name: HOTEL.query }];
+var AIRPORT = { name: '仁川国际机场', query: '인천국제공항', lat: 37.4602, lng: 126.4407 };
+function startPoint(dayIdx) { return dayIdx === 0 ? AIRPORT : HOTEL; }
+function routePoints(places, dayIdx) {
+  var sp = startPoint(dayIdx);
+  var pts = [{ c: { lat: sp.lat, lng: sp.lng }, name: sp.query }];
   places.forEach(function (pl) {
     var c = coordsFor(pl);
     if (c) pts.push({ c: c, name: pl.query || pl.name });
@@ -591,8 +594,8 @@ function routePoints(places) {
 // 她一般坐地铁：用官方 App URL Scheme 公共交通路线 nmap://route/public，
 // 支持 slat/slng/sname、v1~v5 经由地、dlat/dlng/dname，appname 必填（移动网页填本站网址）。
 // 见 NAVER Cloud 官方 URL Scheme 文档（guide.ncloud-docs.com/docs/maps-url-scheme）。
-function naverRouteUrl(places) {
-  var pts = routePoints(places);
+function naverRouteUrl(places, dayIdx) {
+  var pts = routePoints(places, dayIdx);
   if (pts.length === 0) return 'https://map.naver.com/';
   if (pts.length === 1) return naverUrl(pts[0].name);
   var s = pts[0], d = pts[pts.length - 1];
@@ -607,8 +610,8 @@ function naverRouteUrl(places) {
   return 'nmap://route/public?' + q;
 }
 // 网页兜底（没装 App / 电脑打开）：进 Naver 网页 길찾기，手动选 대중교통
-function naverWebRouteUrl(places) {
-  var pts = routePoints(places);
+function naverWebRouteUrl(places, dayIdx) {
+  var pts = routePoints(places, dayIdx);
   if (pts.length === 0) return 'https://map.naver.com/';
   if (pts.length === 1) return naverUrl(pts[0].name);
   return 'https://map.naver.com/p/directions';
@@ -1044,21 +1047,22 @@ function renderMapSummary() {
   // Canvas 地图：当天全部标记（initRouteMap 在卡片进 DOM 后调用）
   var mapEl = document.createElement('div');
   mapEl.className = 'routeMap';
-  var pts = [{ pl: { name: HOTEL.name, time: '出发', query: HOTEL.query },
-               c: { lat: HOTEL.lat, lng: HOTEL.lng }, n: '★', hotel: true }];
+  var sp = startPoint(mapDayIdx);
+  var pts = [{ pl: { name: sp.name, time: '出发', query: sp.query },
+               c: { lat: sp.lat, lng: sp.lng }, n: '★', hotel: true }];
   valid.forEach(function (pl, i) { var c = coordsFor(pl); if (c) pts.push({ pl: pl, c: c, n: i + 1 }); });
   if (!pts.length) mapEl.innerHTML = '<p style="padding:20px;color:#92877f;font-size:14px">这一天还没有能定位的地点</p>';
   card.appendChild(mapEl);
 
   var dep = document.createElement('div'); dep.className = 'mapLandmark';
   var depInfo = document.createElement('div'); depInfo.className = 'mapLandmarkInfo';
-  var depB = document.createElement('b'); depB.textContent = '出发 · ' + HOTEL.name;
-  var depS = document.createElement('small'); depS.textContent = '每天从酒店出发';
+  var depB = document.createElement('b'); depB.textContent = '出发 · ' + sp.name;
+  var depS = document.createElement('small'); depS.textContent = mapDayIdx === 0 ? '第一天从机场开始' : '从酒店出发';
   depInfo.appendChild(depB); depInfo.appendChild(depS);
   var depBtns = document.createElement('div'); depBtns.className = 'mapLandmarkBtns';
   var depA = document.createElement('a');
   depA.className = 'mapChip naver'; depA.target = '_blank'; depA.rel = 'noopener';
-  depA.href = naverUrl(HOTEL.query);
+  depA.href = naverUrl(sp.query);
   depA.textContent = 'Naver ↗';
   depBtns.appendChild(depA); dep.appendChild(depInfo); dep.appendChild(depBtns);
   card.appendChild(dep);
@@ -1101,12 +1105,12 @@ function renderMapSummary() {
   }
   var route = document.createElement('a');
   route.className = 'routeBtn';
-  route.href = naverRouteUrl(valid);
+  route.href = naverRouteUrl(valid, mapDayIdx);
   route.textContent = '在 Naver Map 打开当天地铁路线 ↗';
   card.appendChild(route);
   var webRoute = document.createElement('a');
   webRoute.className = 'routeWebBtn'; webRoute.target = '_blank'; webRoute.rel = 'noopener';
-  webRoute.href = naverWebRouteUrl(valid);
+  webRoute.href = naverWebRouteUrl(valid, mapDayIdx);
   webRoute.textContent = '没装 App？打开 Naver 网页版（选 대중교통 地铁）';
   card.appendChild(webRoute);
   wrap.appendChild(card);
