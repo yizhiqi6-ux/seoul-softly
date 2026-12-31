@@ -157,6 +157,7 @@ var DEFAULT_DAYS = [
     date: 'THU · 01.29',
     note: 'Olive Young · 明洞 · 滑冰',
     places: [
+      { time: '到达', name: '仁川国际机场', lat: 37.4602, lng: 126.4407, note: '行程从机场开始', query: '인천국제공항', cnQuery: '仁川国际机场' },
       { time: '白天', name: 'Olive Young 逛街', lat: 37.5636, lng: 126.9828, note: '化妆品、面膜慢慢挑', query: '올리브영 명동', cnQuery: '韩国首尔明洞 Olive Young' },
       { time: '白天', name: '逛街吃饭', lat: 37.5638, lng: 126.9826, note: '', query: '명동', cnQuery: '韩国首尔明洞' },
       { time: '晚上', name: '明洞吃饭', lat: 37.5625, lng: 126.9845, note: '', query: '명동', cnQuery: '韩国首尔明洞' },
@@ -866,7 +867,7 @@ function initRouteMap(mapEl, pts, dayIdx) {
     var tx0 = Math.floor(rOriginX / 256), tx1 = Math.floor((rOriginX + w / tileScale - 1) / 256);
     var ty0 = Math.floor(rOriginY / 256), ty1 = Math.floor((rOriginY + h / tileScale - 1) / 256);
     // 底图去饱和提亮：OSM 粉色主干道变浅灰，接近高德浅色底图；标记/蓝线不受影响
-    ctx.filter = 'saturate(0.25) brightness(1.06) contrast(0.95)';
+    ctx.filter = 'saturate(0.05) brightness(1.07) contrast(0.94)';
     for (var tx = tx0; tx <= tx1; tx++) {
       for (var ty = ty0; ty <= ty1; ty++) {
         var img = tileImage(tileZoom, tx, ty, draw);
@@ -1034,7 +1035,7 @@ function renderMapSummary() {
   });
   var day = days[mapDayIdx] || days[0];
   if (!day) return;
-  var valid = day.places.filter(function (pl) { return String(pl.name || '').trim(); });
+  var valid = day.places.filter(function (pl) { return String(pl.name || '').trim() && !(mapDayIdx === 0 && /机场|공항/.test(pl.name || '')); });
 
   var card = document.createElement('div');
   card.className = 'mapDayCard';
@@ -1187,6 +1188,9 @@ function initMemo() {
         }
       });
     });
+    if (saved[0] && Array.isArray(saved[0].places) && !saved[0].places.some(function (pl) { return /机场|공항/.test(pl.name || ''); })) {
+      saved[0].places.unshift({ time: '到达', name: '仁川国际机场', lat: 37.4602, lng: 126.4407, note: '行程从机场开始', query: '인천국제공항', cnQuery: '仁川国际机场' });
+    }
     renderDays(saved);
   } else {
     renderDays(DEFAULT_DAYS);
