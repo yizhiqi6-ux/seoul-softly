@@ -681,7 +681,7 @@ function tileImage(z, x, y, onReady) {
   img.onload = function () { entry.done = true; onReady(); };
   img.onerror = function () { entry.done = false; entry.failed = true; };
   // OSM 标准瓦片（CARTO 要 API key 全是水印不能用）；画时去饱和提亮，粉色道路变浅灰
-  img.src = 'https://basemaps.cartocdn.com/rastertiles/voyager/' + z + '/' + x + '/' + y + '.png';
+  img.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/' + z + '/' + y + '/' + x;
   return null;
 }
 // 按地点类型配图标（像地图 App 的圆形图标徽章）
